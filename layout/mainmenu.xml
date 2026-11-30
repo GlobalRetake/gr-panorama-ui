@@ -161,13 +161,14 @@
 						</Button>
 						                                                      
 						<Button id="MainMenuNavBarShowCommunityServerBrowser"
-									class="mainmenu-navbar__btn-small PauseMenuModeOnly"
+									class="mainmenu-navbar__btn-small"
 									onactivate="GameInterfaceAPI.ConsoleCommand( 'gamemenucommand openserverbrowser' )"
 									oncontextmenu="GameInterfaceAPI.ConsoleCommand( 'gamemenucommand openserverbrowser' )"
 									onmouseover="UiToolkitAPI.ShowTextTooltip( 'MainMenuNavBarShowCommunityServerBrowser', '#play_setting_community' );"
 									onmouseout="UiToolkitAPI.HideTextTooltip();">
 							<Image textureheight="32" texturewidth="-1" src="file://{images}/icons/ui/servers.svg" />
 						</Button>
+						<Frame class="mainmenu-navbar-separator MainMenuModeOnly" />
 						                           
 						<RadioButton id="MainMenuNavBarInventory"
 									class="mainmenu-navbar__btn-small"

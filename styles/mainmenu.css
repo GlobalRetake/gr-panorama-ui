@@ -392,6 +392,15 @@ CSGOMainMenu.PopupBackgroundBlur #MainMenuInput
 	width: 50%;
 }
 
+.mainmenu-navbar-separator
+{
+	horizontal-align: center;
+	width: 100%;
+	height: 1px;
+	opacity: .1;
+	background-color: white;
+}
+
 .mainmenu-navbar__btn-small
 {
 	width: 96px;
