@@ -14,7 +14,7 @@ var MainMenu = ( function() {
 
 	               
 	let g_sRemoteModVersion = "";
-    const CURRENT_MOD_VERSION = "1.0.1.0";
+    const CURRENT_MOD_VERSION = "1.0.1.1";
 	var _m_elNotificationsContainer = $( '#NotificationsContainer' );
 	var _m_notificationSchedule = false;
 	var _m_bVanityAnimationAlreadyStarted = false;
@@ -375,9 +375,6 @@ var MainMenu = ( function() {
 		                                                                                                                   
 		                                                                                                                                                 
 		$( '#MainMenuNavBarVote' ).SetHasClass( 'mainmenu-navbar__btn-small--hidden', ( bTraining ||                      bGotvSpectating ) );
-
-		                                                                                           
-		$( '#MainMenuNavBarShowCommunityServerBrowser' ).SetHasClass( 'mainmenu-navbar__btn-small--hidden', false );
 		
 
 		                                                            
