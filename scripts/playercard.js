@@ -12,6 +12,9 @@ var playerCard = ( function (){
 	var _m_ShowLockedRankSkillGroupState = false;
 	var _m_cp = $.GetContextPanel();
 
+	var _m_miniProfileCache = {};
+	var _m_bgReqId = 0;
+
 	var _Init = function()
 	{
 		_m_xuid = $.GetContextPanel().GetAttributeString( 'xuid', 'no XUID found' );
@@ -42,6 +45,7 @@ var playerCard = ( function (){
 			{
 				_m_InventoryUpdatedHandler = $.RegisterForUnhandledEvent( 'PanoramaComponent_MyPersona_InventoryUpdated', _UpdateAvatar );
 			}
+			_SetPlayerBackground();
 		} );
 
 		$.RegisterEventHandler( 'UnreadyForDisplay', _m_cp, function()
@@ -51,6 +55,7 @@ var playerCard = ( function (){
 				$.UnregisterForUnhandledEvent( 'PanoramaComponent_MyPersona_InventoryUpdated', _m_InventoryUpdatedHandler );
 				_m_InventoryUpdatedHandler = null;
 			}
+			_StopBackgroundMovie();
 		} );
 	};
 	
@@ -135,20 +140,181 @@ var playerCard = ( function (){
 		}
 	};
 
-	var _SetPlayerBackground = function()
+	var _XuidToAccountId = function( xuid )
 	{
+		if ( !xuid || typeof xuid !== 'string' || !/^\d+$/.test( xuid ) )
+			return null;
+
+		var acc = 0;
+		for ( var i = 0; i < xuid.length; i++ )
+		{
+			acc = ( acc * 10 + ( xuid.charCodeAt( i ) - 48 ) ) % 4294967296;
+		}
+
+		acc = acc >>> 0;
+		return acc > 0 ? acc : null;
+	};
+
+	var _StopBackgroundMovie = function()
+	{
+		var elAnimBg = $.GetContextPanel().FindChildInLayoutFile( 'AnimBackground' );
+		var elBgHtml = $.GetContextPanel().FindChildInLayoutFile( 'JsPlayerCardBgHtml' );
+
+		if ( elBgHtml )
+			elBgHtml.visible = false;
+
+		if ( elAnimBg )
+			elAnimBg.visible = false;
+	};
+
+	var _ApplyStaticPlayerBackground = function( fallbackUrl )
+	{
+		var elBgImage = $.GetContextPanel().FindChildInLayoutFile( 'JsPlayerCardBg' );
+
+		if ( !elBgImage )
+			return;
+
+		if ( fallbackUrl )
+		{
+			elBgImage.style.backgroundImage = 'url("' + fallbackUrl + '")';
+			elBgImage.style.backgroundPosition = '50% 50%';
+			elBgImage.style.backgroundSize = 'cover';
+			elBgImage.style.backgroundRepeat = 'no-repeat';
+			elBgImage.style.blur = 'gaussian(2,2,1)';
+			elBgImage.visible = true;
+			return;
+		}
+
 		var flairDefIdx = FriendsListAPI.GetFriendDisplayItemDefFeatured( _m_xuid );
 		var flairItemId = InventoryAPI.GetFauxItemIDFromDefAndPaintIndex( flairDefIdx, 0 );
 		var imagePath = InventoryAPI.GetItemInventoryImage( flairItemId );
-		var elBgImage = $.GetContextPanel().FindChildInLayoutFile( 'JsPlayerCardBg' );
-		
-		elBgImage.style.backgroundImage =  ( imagePath ) ? 'url("file://{images_econ}' + imagePath + '_large.png")' : 'none';
+
+		elBgImage.style.backgroundImage =
+        imagePath ? 'url("file://{images_econ}' + imagePath + '_large.png")' : 'none';
+
 		elBgImage.style.backgroundPosition = '50% 50%';
 		elBgImage.style.backgroundSize = '115% auto';
 		elBgImage.style.backgroundRepeat = 'no-repeat';
 		elBgImage.style.backgroundImgOpacity = '0.2';
+		elBgImage.style.blur = 'none';
+		elBgImage.visible = true;
+};
 
-		elBgImage.AddClass( 'player-card-bg-anim' );
+	var _ApplyMiniProfileResult = function( entry )
+	{
+		var elAnimBg = $.GetContextPanel().FindChildInLayoutFile( 'AnimBackground' );
+		var elBgHtml = $.GetContextPanel().FindChildInLayoutFile( 'JsPlayerCardBgHtml' );
+
+		if ( elBgHtml && entry && entry.videoUrl )
+		{
+			var html = '<html><body style="margin:0;overflow:hidden;background:transparent;">' +
+				'<video src="' + entry.videoUrl + '" autoplay loop muted playsinline ' +
+				'style="width:100%;height:100%;object-fit:cover;"></video>' +
+				'</body></html>';
+
+			elBgHtml.SetURL( 'data:text/html;charset=utf-8,' + encodeURIComponent( html ) );
+
+			if ( elAnimBg )
+				elAnimBg.visible = true;
+			elBgHtml.visible = true;
+
+			var elBgImage = $.GetContextPanel().FindChildInLayoutFile( 'JsPlayerCardBg' );
+			if ( elBgImage )
+				elBgImage.visible = false;
+
+			return;
+		}
+
+		_StopBackgroundMovie();
+		_ApplyStaticPlayerBackground( entry ? entry.staticUrl : null );
+	};
+
+	var _ParseMiniProfileJson = function( raw )
+	{
+		if ( !raw )
+			return { videoUrl: null, staticUrl: null };
+
+		var data = raw;
+		if ( typeof raw === 'string' )
+		{
+			try { data = JSON.parse( raw ); }
+			catch ( e ) { return { videoUrl: null, staticUrl: null }; }
+		}
+
+		if ( typeof data !== 'object' )
+			return { videoUrl: null, staticUrl: null };
+
+		var bg = data.profile_background;
+		if ( !bg || typeof bg !== 'object' )
+			return { videoUrl: null, staticUrl: null };
+
+		var videoUrl = bg[ 'video/webm' ] || bg.webm || bg.movie_webm || null;
+		var staticUrl = bg[ 'image/jpeg' ] || bg[ 'image/png' ] || bg.image || bg.image_large || null;
+
+		return {
+			videoUrl: ( typeof videoUrl === 'string' && videoUrl.length > 0 ) ? videoUrl : null,
+			staticUrl: ( typeof staticUrl === 'string' && staticUrl.length > 0 ) ? staticUrl : null
+		};
+	};
+
+	var _SetPlayerBackground = function()
+	{
+		if ( _m_bShownInFriendsList )
+		{
+			_StopBackgroundMovie();
+			_ApplyStaticPlayerBackground( null );
+			return;
+		}
+		
+		var reqId = ++_m_bgReqId;
+		var accountId = _XuidToAccountId( _m_xuid );
+
+		_StopBackgroundMovie();
+		_ApplyStaticPlayerBackground( null );
+
+		if ( !accountId )
+			return;
+
+		var cached = _m_miniProfileCache[ accountId ];
+		if ( cached && cached.status === 'ready' )
+		{
+			_ApplyMiniProfileResult( cached );
+			return;
+		}
+
+		if ( cached && cached.status === 'loading' )
+			return;
+
+		_m_miniProfileCache[ accountId ] = { status: 'loading', videoUrl: null, staticUrl: null };
+
+		$.AsyncWebRequest( 'https://steamcommunity.com/miniprofile/' + accountId + '/json', {
+			type: 'GET',
+			dataType: 'json',
+			success: function( response )
+			{
+				var parsed = _ParseMiniProfileJson( response );
+				_m_miniProfileCache[ accountId ] = {
+					status: 'ready',
+					videoUrl: parsed.videoUrl,
+					staticUrl: parsed.staticUrl
+				};
+
+				if ( reqId !== _m_bgReqId )
+					return;
+
+				_ApplyMiniProfileResult( _m_miniProfileCache[ accountId ] );
+			},
+			error: function()
+			{
+				_m_miniProfileCache[ accountId ] = { status: 'error', videoUrl: null, staticUrl: null };
+
+				if ( reqId !== _m_bgReqId )
+					return;
+
+				_StopBackgroundMovie();
+				_ApplyStaticPlayerBackground( null );
+			}
+		} );
 	};
 
 	var _SetRank = function()

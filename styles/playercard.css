@@ -28,6 +28,16 @@
 	height: fit-children;
 }
 
+.miniprofilebkg
+{
+    width: 100%;
+    height: 100%;
+    opacity: .3;
+    background-img-opacity: .4;
+    opacity-mask: url("file://{images}/masks/top-bottom-fade.png");
+	blur: gaussian ( 2,2,1 );
+}
+
                                                                                
                                                                                
                                                                                
@@ -54,6 +64,14 @@
 	brightness: 0.5;
 	saturation: 0.5;
 	opacity-mask: url( "file://{images}/masks/top-bottom-fade.png" );
+}
+
+.player-card-bg-anim
+{
+	animation-name: BackgroundScroll;
+	animation-duration: .5s;
+	animation-timing-function: ease-in-out;
+	animation-iteration-count: 1;
 }
 
 .friendslist .player-card-row__bg-image

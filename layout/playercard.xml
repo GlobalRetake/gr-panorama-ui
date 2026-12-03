@@ -7,6 +7,7 @@
 	<scripts>
 		<include src="file://{resources}/scripts/common/teamcolor.js" />
 		<include src="file://{resources}/scripts/common/sessionutil.js" />
+		<include src="file://{resources}/scripts/common/anim_background.js" />
 		<include src="file://{resources}/scripts/avatar.js" />
 		<include src="file://{resources}/scripts/playercard.js" />
 	</scripts>
@@ -31,6 +32,8 @@
 	
 	<Panel class="player-card" useglobalcontext="false">
 
+		<Panel id="AnimBackground" class="miniprofilebkg" />
+		<HTML id="JsPlayerCardBgHtml" class="miniprofilebkg" hittest="false" />
 		<Panel id="JsPlayerCardSectoins" class="full-width">
 		<Panel id="JsPlayerCardBg" class="player-card-row__bg-image" blurrects="JsPlayerXp"/>
 		<Panel id="JsPlayerCardSectoins" class="player-card__sections">
