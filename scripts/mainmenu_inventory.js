@@ -461,7 +461,7 @@ var InventoryPanel = ( function (){
 		
 		function onActivate ()
 		{
-			SteamOverlayAPI.OpenURL( "https://mikkokko.github.io/csgo_invedit/" );
+			SteamOverlayAPI.OpenURL( "https://globalretake.github.io/csgo_invedit/" );
 		}
 	};
 

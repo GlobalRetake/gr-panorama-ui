@@ -328,9 +328,7 @@
 					</RadioButton>
 					<RadioButton id='coopmission'  
 								group="gamemodes" >
-						<Label text="#SFUI_GameModeCoopMission"
-						onmouseover="UiToolkitAPI.ShowTextTooltip( 'coopmission', '#PlayMenu_guardian_tooltip' );"
-						onmouseout="UiToolkitAPI.HideTextTooltip();"/>
+						<Label text="#SFUI_GameModeCoopMission"/>
 					</RadioButton>				
 				</Panel>
 

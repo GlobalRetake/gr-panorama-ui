@@ -14,7 +14,7 @@ var MainMenu = ( function() {
 
 	               
 	let g_sRemoteModVersion = "";
-    const CURRENT_MOD_VERSION = "1.0.2.2";
+    const CURRENT_MOD_VERSION = "1.0.3.0";
 	var _m_elNotificationsContainer = $( '#NotificationsContainer' );
 	var _m_notificationSchedule = false;
 	var _m_bVanityAnimationAlreadyStarted = false;
@@ -132,6 +132,9 @@ var MainMenu = ( function() {
 	var _OnShowMainMenu = function()
 	{
 		$.DispatchEvent('PlayMainMenuMusic', true, true );
+
+		                                         
+		GameInterfaceAPI.SetSettingString( 'sv_playerradio_use_allowlist', '0' );
 
 		                                         
 		GameInterfaceAPI.SetSettingString( 'panorama_play_movie_ambient_sound', '1' );
