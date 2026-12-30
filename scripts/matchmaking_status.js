@@ -24,6 +24,9 @@ function MatchmakingStatus( elMatchStatus )
 	var _m_bQuickplaySearching = false;
 	var _m_quickplaySearchStartTime = 0;
 	var _m_quickplayStatus = 'connecting';
+	var _m_bPartyQuickplayClient = false;
+	var _m_partyQuickplayPhase = '';
+	var _m_lastPartyConnectNonce = '';
 
 	var _GetRootPanel = function()
 	{
@@ -115,10 +118,113 @@ function MatchmakingStatus( elMatchStatus )
 		$.UnregisterForUnhandledEvent( 'PlayMenu_QuickplaySearchState', _handler_QuickplaySearchState );
 	};
 
+	var _SyncPartyQuickplayClient = function()
+	{
+		if ( !LobbyAPI.IsSessionActive() || LobbyAPI.BIsHost() )
+		{
+			if ( _m_bPartyQuickplayClient )
+			{
+				_m_bPartyQuickplayClient = false;
+				_m_partyQuickplayPhase = '';
+				_m_bQuickplaySearching = false;
+				_m_quickplaySearchStartTime = 0;
+			}
+			return;
+		}
+
+		var settings = LobbyAPI.GetSessionSettings();
+		var key = ( settings && settings.options && typeof settings.options.challengekey === 'string' )
+			? settings.options.challengekey
+			: '';
+
+		if ( !key.startsWith( 'QP' ) )
+		{
+			if ( _m_bPartyQuickplayClient )
+			{
+				_m_bPartyQuickplayClient = false;
+				_m_partyQuickplayPhase = '';
+				_m_bQuickplaySearching = false;
+				_m_quickplaySearchStartTime = 0;
+				UiToolkitAPI.CloseAllVisiblePopups();
+			}
+			return;
+		}
+
+		var parts = key.split( ':' );
+		var type = parts[ 0 ];
+
+		if ( type === 'QPS' && parts.length === 2 )
+		{
+			_m_bPartyQuickplayClient = true;
+			_m_partyQuickplayPhase = '';
+			_m_bQuickplaySearching = true;
+			_m_quickplaySearchStartTime = Number( parts[ 1 ] ) || Date.now();
+			return;
+		}
+
+		if ( type === 'QPC' && parts.length === 5 )
+		{
+			var mapName = parts[ 1 ].replace( /[^a-z0-9_\-.]/g, '' );
+			var gameMode = parts[ 2 ].replace( /[^a-z0-9_]/g, '' );
+			var marker = ( parts[ 3 ] === '+' ) ? '+' : '';
+			var confirmTs = Number( parts[ 4 ] );
+
+			if ( !confirmTs || Math.abs( Date.now() - confirmTs ) > 20000 )
+				return;
+
+			_m_bPartyQuickplayClient = true;
+			_m_bQuickplaySearching = true;
+			if ( !_m_quickplaySearchStartTime )
+				_m_quickplaySearchStartTime = confirmTs;
+
+			if ( _m_partyQuickplayPhase !== key )
+			{
+				_m_partyQuickplayPhase = key;
+				if ( mapName )
+				{
+					try
+					{
+						UiToolkitAPI.ShowGlobalCustomLayoutPopupParameters(
+							'',
+							'file://{resources}/layout/popups/popup_accept_match.xml',
+							'map_and_isreconnect=!' + marker + mapName + ',false,' + gameMode
+						);
+					}
+					catch ( e ) {}
+				}
+			}
+			return;
+		}
+
+		if ( type === 'QPJ' && parts.length === 4 )
+		{
+			var addr = parts[ 1 ] + ':' + parts[ 2 ];
+			var joinTs = Number( parts[ 3 ] );
+
+			if ( !joinTs || Math.abs( Date.now() - joinTs ) > 20000 || key === _m_lastPartyConnectNonce )
+				return;
+
+			if ( !/^(?:\d{1,3}\.){3}\d{1,3}:\d{1,5}$/.test( addr ) )
+				return;
+
+			_m_lastPartyConnectNonce = key;
+			_m_bPartyQuickplayClient = false;
+			_m_partyQuickplayPhase = '';
+			_m_bQuickplaySearching = false;
+			_m_quickplaySearchStartTime = 0;
+
+			UiToolkitAPI.CloseAllVisiblePopups();
+			GameInterfaceAPI.ConsoleCommand( 'disconnect' );
+			GameInterfaceAPI.ConsoleCommand( 'connect ' + addr );
+		}
+	};
+
 	var _SessionUpdate = function()
 	{
 		if ( !_m_elStatusPanel || !_m_elStatusPanel.IsValid() )
 			return;
+
+		_SyncPartyQuickplayClient();
 
 		var newStatus = _GetRootQuickplayStatus();
 		if ( _m_quickplayStatus !== newStatus )
@@ -167,7 +273,7 @@ function MatchmakingStatus( elMatchStatus )
 					_UpdateMatchmakingStatus();
 			} );
 
-			if ( !_IsConnectedToGC() || _m_quickplayStatus !== 'ready' )
+			if ( !_IsConnectedToGC() || ( !_m_bPartyQuickplayClient && _m_quickplayStatus !== 'ready' ) )
 			{
 				var elapsedMs = Date.now() - _m_quickplaySearchStartTime;
 				var isUnavailable = ( elapsedMs >= 11000 );
@@ -191,7 +297,7 @@ function MatchmakingStatus( elMatchStatus )
 				return;
 			}
 
-			var isConfirming = ( _GetRootQuickplaySearchPhase() === 'confirming' );
+			var isConfirming = ( _GetRootQuickplaySearchPhase() === 'confirming' ) || _m_partyQuickplayPhase.startsWith( 'QPC:' );
 			_ShowSearchingContainer(
 				isConfirming ? '#SFUI_QMM_State_find_connect' : '#SFUI_QMM_State_find_searching',
 				false,
@@ -199,12 +305,18 @@ function MatchmakingStatus( elMatchStatus )
 			);
 			return;
 		}
+		_CancelGCWatchdog();
+		var settings = LobbyAPI.IsSessionActive() ? LobbyAPI.GetSessionSettings() : null;
+		var searching = _IsSeaching();
+		_m_elStatusPanel.SetHasClass( 'hidden', !settings || ( !searching && _IsHost() ) );
+		_UpdateStatusPanel( settings && settings.game ? settings.game : null );
 	};
 
 	var _OnQuickplaySearchState = function( isSearching )
 	{
 		_m_bQuickplaySearching = isSearching;
-		_m_quickplaySearchStartTime = isSearching ? Date.now() : 0;
+		var root = _GetRootPanel();
+		_m_quickplaySearchStartTime = isSearching ? ( Number( root.GetAttributeString( 'quickplay_search_start_time', '0' ) ) || Date.now() ) : 0;
 		_UpdateMatchmakingStatus();
 	};
 
@@ -314,12 +426,13 @@ function MatchmakingStatus( elMatchStatus )
 	var _IsSeaching = function()
 	{
 		var StatusString = _GetSearchStatus();
-		return ( StatusString !== '' && StatusString !== null ) ? true : false;
+		return StatusString !== '' && StatusString !== null && StatusString !== undefined;
 	};
 
 	                                                                                                  
 	var _UpdateSearchTime = function()
 	{
+		_CancelSearchTimeUpdate();
 		var seconds = _m_bQuickplaySearching
 			? Math.floor( ( Date.now() - _m_quickplaySearchStartTime ) / 1000 )
 			: LobbyAPI.GetTimeSpentMatchmaking();

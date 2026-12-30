@@ -33,10 +33,6 @@
 			
 			<Panel id="LobbyTooltipMatchSettings" class="tooltip-player-xp__section">
 				<Label class="tooltip-player-xp__title" text="#matchmaking_tooltip_title" />
-				<Panel id="LobbyTooltipDirectChallengeContainer" class="tooltip-player-setting" >
-					<Image class="tooltip-player-setting__image tint" src="file://{images}/icons/ui/locked.svg" textureheight="16" texturewidth="16"/>
-					<Label class="tooltip-player-xp__subtitle" id="LobbyDirectChallenge" text="" />
-				</Panel>
 				<Panel class="tooltip-player-setting" >
 					<Image class="tooltip-player-setting__image tint" src="file://{images}/icons/ui/settings.svg" textureheight="16" texturewidth="16"/>
 					<Label class="tooltip-player-xp__subtitle" id="LobbyTooltipPermissions" text="" />

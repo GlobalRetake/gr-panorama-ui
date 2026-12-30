@@ -65,6 +65,8 @@ var PlayMenu = ( function()
 	function StartSearch ()
 	{
 		var btnStartSearch = $( '#StartMatchBtn' );
+		if ( !LobbyAPI.BIsHost() || _IsSearching() || m_bQuickplayVersionCheckPending )
+			return;
 		btnStartSearch.AddClass( 'pressed' );
 
 		$.DispatchEvent( 'PlaySoundEffect', 'mainmenu_press_GO', 'MOUSE' );
@@ -159,6 +161,11 @@ var PlayMenu = ( function()
 					return;
 				}
 
+				if ( !LobbyAPI.BIsHost() || _IsSearching() )
+				{
+					btnStartSearch.RemoveClass( 'pressed' );
+					return;
+				}
 				_SearchServersViaSteamApi( btnStartSearch );
 			} );
 		}
@@ -206,7 +213,7 @@ var PlayMenu = ( function()
 		if ( group === 'mg_casualdelta' )
 			return CASUALDELTA_MAPS.indexOf( mapName ) !== -1;
 		if ( group === 'mg_dust2dust' )
-			return HOSTAGE_MAPS.indexOf( mapName ) !== -1;
+			return DUST2DUST_MAPS.indexOf( mapName ) !== -1;
 		if ( group === 'mg_hostage' )
 			return HOSTAGE_MAPS.indexOf( mapName ) !== -1;
 		if ( group === 'mg_comphostage' )
@@ -387,6 +394,32 @@ var PlayMenu = ( function()
 
 	                                                                                  
 	                                                                         
+	function _IsValidQuickplayAddress( addr )
+	{
+		return typeof addr === 'string' && /^(?:\d{1,3}\.){3}\d{1,3}:\d{1,5}$/.test( addr ) &&
+			addr.split( ':' )[ 0 ].split( '.' ).every( function ( part ) { return Number( part ) <= 255; } ) &&
+			Number( addr.split( ':' )[ 1 ] ) > 0 && Number( addr.split( ':' )[ 1 ] ) <= 65535;
+	}
+
+	function _SetPartyQuickplayState( payload )
+	{
+		if ( !LobbyAPI.IsSessionActive() || !LobbyAPI.BIsHost() )
+			return;
+
+		if ( payload )
+			LobbyAPI.UpdateSessionSettings( { update: { Options: { challengekey: payload } } } );
+		else
+			LobbyAPI.UpdateSessionSettings( { delete: { Options: { challengekey: 1 } } } );
+	}
+
+	function _PublishPartyConnect( addr )
+	{
+		if ( !LobbyAPI.IsSessionActive() || !LobbyAPI.BIsHost() || !_IsValidQuickplayAddress( addr ) )
+			return false;
+
+		_SetPartyQuickplayState( 'QPJ:' + addr + ':' + Date.now() );
+		return true;
+	}
 	var m_joinRunId = 0;
 	var m_bQuickplaySearching = false;
 	var m_cancelQuickplaySearch = null;
@@ -394,7 +427,12 @@ var PlayMenu = ( function()
 	function _SetQuickplaySearching( searching )
 	{
 		m_bQuickplaySearching = searching;
-		_GetRootPanel().SetAttributeString( 'quickplay_search_start_time', searching ? String( Date.now() ) : '0' );
+		var now = Date.now();
+		_GetRootPanel().SetAttributeString( 'quickplay_search_start_time', searching ? String( now ) : '0' );
+		if ( LobbyAPI.IsSessionActive() && LobbyAPI.BIsHost() && !inDirectChallenge() )
+		{
+			_SetPartyQuickplayState( searching ? ( 'QPS:' + now ) : '' );
+		}
 		_RefreshSearchControls();
 		$.DispatchEvent( 'PlayMenu_QuickplaySearchState', searching );
 	}
@@ -685,12 +723,15 @@ var PlayMenu = ( function()
 			if ( runId !== m_joinRunId )
 				return;
 
-			if ( mapForCard )
+						if ( mapForCard )
 			{
 				var marker = ( ALLMAPS.indexOf( mapForCard ) !== -1 ) ? '+' : '';
 				try
 				{
 					_SetQuickplaySearchPhase( 'confirming' );
+					if ( PartyListAPI.GetCount() > 1 )
+						_SetPartyQuickplayState( 'QPC:' + mapForCard + ':' + m_gameModeSetting + ':' + marker + ':' + Date.now() );
+
 					$.DispatchEvent( 'PanoramaComponent_GC_Hello' );
 					UiToolkitAPI.ShowGlobalCustomLayoutPopupParameters(
 						'',
@@ -710,11 +751,21 @@ var PlayMenu = ( function()
 				if ( runId !== m_joinRunId )
 					return;
 
-				GameInterfaceAPI.ConsoleCommand( 'disconnect' );
-				if ( onConnect )
-					onConnect();
-				GameInterfaceAPI.ConsoleCommand( 'connect ' + srv.addr );
-				LogUtil.Net( 'connecting to ' + srv.addr );
+				var partySize = Math.max( 1, PartyListAPI.GetCount() || 1 );
+				if ( partySize > 1 )
+					_PublishPartyConnect( srv.addr );
+
+				$.Schedule( partySize > 1 ? 0.6 : 0, function ()
+				{
+					if ( runId !== m_joinRunId )
+						return;
+
+					GameInterfaceAPI.ConsoleCommand( 'disconnect' );
+					if ( onConnect )
+						onConnect();
+					GameInterfaceAPI.ConsoleCommand( 'connect ' + srv.addr );
+					LogUtil.Net( 'connecting to ' + srv.addr );
+				} );
 			} );
 		} );
 	}
@@ -837,10 +888,11 @@ var PlayMenu = ( function()
 					}
 
 					_DispatchQuickplayStatistics( allQuickplayServers );
+					var partySize = Math.max( 1, PartyListAPI.GetCount() || 1 );
 					var candidates = servers.filter( function ( s )
 					{
 						s.humans = Math.max( 0, ( s.players || 0 ) - ( s.bots || 0 ) );
-						if ( !s.addr || s.players >= s.max_players || /[\u0400-\u04FF]/.test( s.name || '' ) )
+						if ( !s.addr || !s.max_players || ( s.max_players - ( s.players || 0 ) ) < partySize || /[\u0400-\u04FF]/.test( s.name || '' ) )
 							return false;
 
 						return !whitelist || _ListHasAddr( whitelist, s.addr );
@@ -980,8 +1032,8 @@ var PlayMenu = ( function()
 		var btnCancel = $.GetContextPanel().FindChildInLayoutFile( 'PartyCancelBtn' );
 		btnCancel.SetPanelEvent( 'onactivate', function()
 		{
-			_CancelQuickplaySearch();
-			LobbyAPI.StopMatchmaking();
+			if ( !_CancelQuickplaySearch() )
+				LobbyAPI.StopMatchmaking();
 			$.DispatchEvent( 'PlaySoundEffect', 'UIPanorama.generic_button_press', 'MOUSE' );
 		});
 
@@ -1544,7 +1596,8 @@ var PlayMenu = ( function()
 		m_permissions = settings.system.access;
 		m_gameModeSetting = settings.game.mode;
 		
-		_SetDirectChallengeKey( settings.options.hasOwnProperty( 'challengekey' ) ? settings.options.challengekey : '' );
+		var rawChallengeKey = settings.options.hasOwnProperty( 'challengekey' ) ? settings.options.challengekey : '';
+		_SetDirectChallengeKey( rawChallengeKey.startsWith( 'QP' ) ? '' : rawChallengeKey );
 		if ( !m_challengeKey )
 		{
 			m_serverPrimeSetting = settings.game.prime;
@@ -3215,7 +3268,7 @@ var PlayMenu = ( function()
 	function _IsSearching()
 	{
 		var searchingStatus = LobbyAPI.GetMatchmakingStatusString();
-		return m_bQuickplaySearching || ( searchingStatus !== '' && searchingStatus !== undefined );
+		return m_bQuickplaySearching || ( searchingStatus !== '' && searchingStatus !== undefined && searchingStatus !== null );
 	};
 
 	                                                         
@@ -3612,7 +3665,6 @@ var PlayMenu = ( function()
 		else if ( sessionState === "updated" )
 		{
 			var settings = LobbyAPI.GetSessionSettings();
-
 			_SyncDialogsFromSessionSettings( settings );
 		}
 		else if ( sessionState === "closed" )

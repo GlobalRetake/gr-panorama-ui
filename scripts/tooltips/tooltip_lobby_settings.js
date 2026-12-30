@@ -61,7 +61,6 @@ var TooltipLobby = ( function ()
 			_SetMode();
 			_SetMaps();
 			_GetLobbyStatistics();
-			_SetDirectChallengeSettings();
 		}
 		else if ( m_bQuickplaySearching ) {
 			_CancelStatsRefresh();
@@ -131,6 +130,11 @@ var TooltipLobby = ( function ()
 		if ( m_bQuickplaySearching )
 		{
 			var offlineOrMissing = !_IsConnectedToGC() || _GetQuickplayStatus() !== 'ready';
+			if ( !m_bQuickplayStatsAvailable )
+			{
+				elMatchStats.AddClass( 'hidden' );
+				return;
+			}
 			matchmakeingStats = {
 				playersOnline: ( !offlineOrMissing && m_bQuickplayStatsAvailable ) ? m_quickplayPlayersOnline : 0,
 				serversOnline: ( !offlineOrMissing && m_bQuickplayStatsAvailable ) ? m_quickplayServersOnline : 0
@@ -207,21 +211,6 @@ var TooltipLobby = ( function ()
 		var gss = LobbyAPI.GetSessionSettings();
 		m_GameSettings = gss.game;
 		m_GameOptions = gss.options;
-	}
-
-	function _SetDirectChallengeSettings ()
-	{
-		var elDirectChallengeText = $.GetContextPanel().FindChildInLayoutFile( 'LobbyDirectChallenge' );
-
-		var gss = LobbyAPI.GetSessionSettings();
-		var bPrivate = gss.options.hasOwnProperty( 'challengekey' ) && gss.options.challengekey != '';
-
-		elDirectChallengeText.text = bPrivate ? $.Localize( '#DirectChallenge_lobbysettings_on' ) : $.Localize( '#DirectChallenge_lobbysettings_off' );
-		var elContainer = $.GetContextPanel().FindChildInLayoutFile( 'LobbyTooltipDirectChallengeContainer' );
-
-		elContainer.visible = bPrivate;
-
-
 	}
 
 
