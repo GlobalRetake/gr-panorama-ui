@@ -12,6 +12,7 @@
 		<include src="file://{resources}/scripts/common/icon.js" />
 		<include src="file://{resources}/scripts/common/licenseutil.js" />
 		<include src="file://{resources}/scripts/common/sessionutil.js" />
+		<include src="file://{resources}/scripts/common/logutil.js" />
 		<include src="file://{resources}/scripts/operation/operation_util.js" />
 		<include src="file://{resources}/scripts/mainmenu_play.js" />
 		<include src="file://{resources}/scripts/controlslibrary.js" />
@@ -60,44 +61,6 @@
 		<snippet name="NoWorkshopMaps">
 			<Panel class="map-selection-no-subscriptions">
 				<Label class="map-selection-no-subscriptions-label" html="true" text="#CSGO_Workshop_No_Maps" />
-			</Panel>
-		</snippet>
-
-		<snippet name="QuickSelectionSetButtonSnippet">
-			<Button class="map-selection__quick-selection-set preset-button">
-				<Label text="{s:quick-selection-set-name}"/>
-			</Button>
-
-		</snippet>
-
-		<snippet name="MapSelectionContainer_official_cooperative" >
-			<Panel class="map-selection-list-coop hidden">
-				<Panel class="play-menu-mapandlbs-container">
-					<Panel id="MapTile" class="coop-map-tile">
-						<Label html="true" id="MissionDesc" class="coop-mission__desc"/> 
-						<Panel id="GameElementIcons" class="coop-mission__icon-container">
-							                                                                   
-						</Panel>
-					</Panel>
-					<Panel id="FriendLeaderboards"/>
-				</Panel>
-				                                        
-					                                                                                                                                
-				          
-			</Panel>
-		</snippet>
-
-		<snippet name="MapSelectionContainer_official_coopmission" >
-			<Panel class="map-selection-list-coop hidden">
-				<Panel class="play-menu-mapandlbs-container">
-					<Panel id="MapTile" class="coop-map-tile">
-						<Label html="true" id="MissionDesc" class="coop-mission__desc" text="#Quest_CoopMission_Desc_op09"/> 
-					</Panel>
-					<Panel id="FriendLeaderboards"/>
-				</Panel>
-				                                        
-					                                                                                                                                
-				          
 			</Panel>
 		</snippet>
 
@@ -280,8 +243,9 @@
 			<Panel class="content-navbar content-navbar--short content-navbar--dropdown">
 				<Panel class="vertical-center left-right-flow">
 					<DropDown class="PopupButton" id="PlayTopNavDropdown" menuclass="DropDownMenu Width-300" oninputsubmit="PlayMenu.PlayTopNavDropdownChanged()">
-						<Label text="#play_setting_offline" id="Play-listen" data-type="listen" value="1"/>
-						<Label text="#play_setting_training_course" id="PlayTraining" data-type="training" value="2"/>
+						<Label text="#play_setting_quickplay" id="Play-official" data-type="official" value="1"/>
+						<Label text="#play_setting_offline" id="Play-listen" data-type="listen" value="2"/>
+						<Label text="#play_setting_training_course" id="PlayTraining" data-type="training" value="3"/>
 					</DropDown>
 
 					<DropDown class="PopupButton play-menu__tournament-only" id="TournamentTeamDropdown" menuclass="DropDownMenu Width-300" />
@@ -355,13 +319,6 @@
 
 					<Panel class="settings-container content-navbar__tabs--small">
 						<Panel class="left-right-flow full-height">
-							<ToggleButton id="JsDirectChallengeBtn" html="true" class="play-menu-toggle-prime play-menu-option-btn play-menu-option-long-btn" onactivate="PlayMenu.OnDirectChallengeBtn()">
-								<Panel id="id-play-menu-toggle-slider" class="PopupButton play-menu-prime-toggle__slider-pill">
-									<Panel class="play-menu-prime-toggle__slider"/>
-								</Panel>
-								<Label text="#directchallenge" />
-							</ToggleButton>
-
 							<TooltipPanel id="id-tt_gamemodeflags" tooltip="" class="horizontal-right play-settings-gamemodeflags vertical-center" style="tooltip-position: top;">
 								<Button id="GameModeFlagsBtn" class="play-menu-option-btn" onactivate="PlayMenu.OnGameModeFlagsBtnClicked()" >
 									<Image id="FlagSettingImg" texturewidth="-1" textureheight="28" src="file://{images}/icons/ui/settings.svg" />
@@ -376,22 +333,6 @@
 						</Panel>
 
 						<Panel class="left-right-flow full-height horizontal-align-right">
-							<Panel id="PrimeStatusPanel" class="left-right-flow vertical-center">
-								<TooltipPanel tooltip="#tooltip_prime_not_enrolled_2" class="vertical-center">
-									<Button id="id-play-menu-get-prime" class="PopupButton play-menu-get-prime right-margin" >
-										<Label id="PrimeStatusButtonLabel" text="#elevated_status_btn_no_price" html="true"/>
-									</Button>
-								</TooltipPanel>
-								<ToggleButton id="id-play-menu-toggle-prime" html="true" class="play-menu-toggle-prime play-menu-option-btn play-menu-option-long-btn">
-									<Panel id="id-play-menu-toggle-slider" class="PopupButton play-menu-prime-toggle__slider-pill">
-										<Panel class="play-menu-prime-toggle__slider"/>
-									</Panel>
-								</ToggleButton>
-								<Panel id="PrimeStatusLabelContainer" class="play-menu-option-btn play-menu-prime right-margin">
-									<Image class="play-menu-prime" src="file://{images}/icons/ui/prime_active.png" />
-									<Label id="PrimeStatusLabelNA" class="play-menu-prime-mode-not-prime-label stratum-font fontWeight-Medium fontSize-sm fontcolor-white" text="#elevated_status_toggle_non_prime" html="true"/>
-								</Panel>
-							</Panel>
 							<TooltipPanel tooltip="#tooltip_permission_settings_explain" class="vertical-center">
 								<ToggleButton id="PermissionsSettings" html="true" class="play-menu-toggle-prime play-menu-option-btn play-menu-option-long-btn">
 									<Panel id="id-play-menu-toggle-slider" class="PopupButton play-menu-prime-toggle__slider-pill">
@@ -403,55 +344,6 @@
 					</Panel>
 
 				<Panel class="left-right-flow full-width fill-parent-flow-height">
-					<Panel id="JsQuickSelectParent" class="top-bottom-flow map-selection-list__quick-selection-sets">
-						<Label text="#presets_title" class="map-selection__quick-selection-set-title" />
-
-						<Panel class="game-mode-selection-radios-spacer"/>
-
-						<Panel id="jsQuickSelectionSetsContainer" class="map-selection-list__quick-selection-sets__btns">
-							<Button id="favorites" class="map-selection__quick-selection-set horizontal-align-left preset-button" onactivate="PlayMenu.OnMapQuickSelect( 'favorites' )">
-								                                                                                                          
-								<Label text="#mg_quick_favorites"/>
-							</Button>
-
-							<Button id="new" class="map-selection__quick-selection-set horizontal-align-left preset-button" onactivate="PlayMenu.OnMapQuickSelect( 'new' )">
-								<Label text="#mg_quick_new" />
-							</Button>
-
-							<Button id="premier" class="map-selection__quick-selection-set horizontal-align-left preset-button" onactivate="PlayMenu.OnMapQuickSelect( 'premier' )">
-								<Label text="#mg_quick_premier" />
-							</Button>
-							<Button id="activeduty" class="map-selection__quick-selection-set horizontal-align-left preset-button" onactivate="PlayMenu.OnMapQuickSelect( 'activeduty' )">
-								<Label text="#mg_quick_activeduty" />
-							</Button>
-							<Button id="hostage" class="map-selection__quick-selection-set horizontal-align-left preset-button" onactivate="PlayMenu.OnMapQuickSelect( 'hostage' )">
-								<Label text="#mg_quick_hostage" />
-							</Button>
-						</Panel>
-
-						<Panel class="map-selection-list__quick-selection-sets__btns top-padding-large">
-							<Button id="jsQuickSelectAll" class="map-selection__quick-selection-set-icon preset-button" onactivate="PlayMenu.OnMapQuickSelect( 'all' )">
-								<Image texturewidth="24" textureheight="24" src="file://{images}/icons/ui/select_all.svg"/>
-								<Label text="#mg_quick_select_all"/>
-							</Button>
-
-							<Button id="jsQuickClearAll"  class="map-selection__quick-selection-set-icon preset-button" onactivate="PlayMenu.OnMapQuickSelect( 'none' )">
-								<Image texturewidth="24" textureheight="24" src="file://{images}/icons/ui/unselect_all.svg"/>
-								<Label text="#mg_quick_clear_all"/>
-							</Button>
-							
-							<Panel class="game-mode-selection-radios-spacer"/>
-
-							<Button id="jsQuickSelectionSave" class="map-selection__quick-selection-set-icon save preset-button" onactivate="PlayMenu.SaveMapSelectionToCustomPreset()">
-								<Image texturewidth="24" textureheight="24" src="file://{images}/icons/ui/save_2.svg"/>
-								<Label text="#mg_quick_save_favorites"/>
-							</Button>
-
-						</Panel>
-					</Panel>
-
-
-					                       
 					<Panel class="map-selection-list-container">
 
 						<Panel id="MapSelectionList" class="map-selection-list map-selection-list-all">

@@ -772,7 +772,6 @@ CSGOEndOfMatch.mainmenu-content__container
 
 .mainmenu_news_container.hidden,
 .mainmenu_active-mission-container.hidden,
-.mainmenu_stream_container.hidden
 {
 	opacity: 0;
 	transform: scale3d( .5, .5, 5 );
@@ -796,34 +795,6 @@ CSGOEndOfMatch.mainmenu-content__container
                                                                                
                                                                                  
                                                                                
-.mainmenu_stream_container
-{
-	z-index: 5;
-	width: fit-children;
-	height: fit-children;
-	horizontal-align: center;
-	vertical-align: center;
-	box-shadow: #000000 0px 0px 15px 0px;
-
-	transition-property: position, height, width;
-	transition-duration: .25s;
-	transition-timing-function: ease-in-out;
-}
-
-.mainmenu_stream_container.minimize_stream
-{
-	y:0%;
-	margin-bottom: 24px;
-	margin-left: 864px;
-	horizontal-align: left;
-	vertical-align: bottom;
-	box-shadow: #00000000 0px 0px 0px 0px;
-	
-	transition-property:  position, height, width;
-	transition-duration: .25s;
-	transition-timing-function: ease-in-out;
-}
-
 
 
                                                               

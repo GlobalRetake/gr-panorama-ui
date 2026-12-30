@@ -127,6 +127,11 @@
 	transition-timing-function: ease-in-out;
 }
 
+.tooltip-player-xp__section-matchmaking--quickplay
+{
+	height: fit-children;
+}
+
 .tooltip-player-xp__section-bottom
 {
 	margin-bottom: 0px;

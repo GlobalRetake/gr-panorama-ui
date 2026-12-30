@@ -34,6 +34,10 @@ var PartyMenu = ( function()
 	var m_eventRebuildPartyList;
 
 	var m_prevMembersInParty = -1;
+	var m_bQuickplaySearching = false;
+	var m_bQuickplayStatsAvailable = false;
+	var m_quickplayPlayersOnline = 0;
+	var m_quickplayServersOnline = 0;
 
 	var _Init = function()
 	{
@@ -127,8 +131,6 @@ var PartyMenu = ( function()
 			{
 				elPartyMemberCurrent = _MakeNewPartyMemberTile( "PartyMember" + i, xuid );
 				_SetPartyMemberName( elPartyMemberCurrent, xuid );
-				_SetPartyMemberRank( elPartyMemberCurrent, xuid );
-				_SetPrimeForMember( elPartyMemberCurrent, xuid );
 				_UpdateAvatar( elPartyMemberCurrent, xuid )
 				_TintForOverPlayerCountForMode( elPartyMemberCurrent, isOverPossible );
 			}
@@ -173,33 +175,6 @@ var PartyMenu = ( function()
 		elName.text = FriendsListAPI.GetFriendName( xuid );
 	};
 
-	var _SetPartyMemberRank = function( elPartyMember, xuid )
-	{
-		var skillgroupType = PartyListAPI.GetFriendCompetitiveRankType( xuid );
-		var skillGroup = PartyListAPI.GetFriendCompetitiveRank( xuid, skillgroupType );
-		var wins = PartyListAPI.GetFriendCompetitiveWins( xuid, skillgroupType );
-		var winsNeededForRank = SessionUtil.GetNumWinsNeededForRank( skillgroupType );
-		var elRank = elPartyMember.FindChildInLayoutFile( 'PartyRank' ); 
-
-		                                                                                                                                                    
-		
-		if ( wins < winsNeededForRank || ( wins >= winsNeededForRank && skillGroup < 1 ) || !PartyListAPI.GetFriendPrimeEligible( xuid ) )
-		{
-			elRank.visible = false;
-			return;
-		}
-
-		var imageName = ( skillgroupType !== 'Competitive' ) ? skillgroupType : 'skillgroup';
-		elRank.SetImage( 'file://{images}/icons/skillgroups/' + imageName + skillGroup + '.svg' );
-		elRank.visible = true;
-	};
-
-	var _SetPrimeForMember = function( elPartyMember, xuid )
-	{
-		var elPrime = elPartyMember.FindChildInLayoutFile( 'PartyPrime' ); 
-		elPrime.visible = PartyListAPI.GetFriendPrimeEligible( xuid );
-	};
-
 	var _TintForOverPlayerCountForMode = function ( elPartyMember, isOverCount )
 	{
 		elPartyMember.SetHasClass( 'friendtile--warning', isOverCount );
@@ -210,7 +185,7 @@ var PartyMenu = ( function()
 		var elPanel = $( '#PartyList' ).FindChildInLayoutFile( 'PartyListHeader' );
 		var isSoloSearch = ( numPlayersActuallyInParty === 1 );
 
-		elPanel.FindChildInLayoutFile( 'PartyCancelBtn' ).visible = LobbyAPI.BIsHost() && _IsSearching();
+		_UpdateSearchCancelButtons();
 
 		var elCount = elPanel.FindChildInLayoutFile( 'PartyTitleAlertText' );
 		elCount.text = numPlayersActuallyInParty +'/' +numPlayersPossibleInMode;
@@ -218,6 +193,16 @@ var PartyMenu = ( function()
 		                                                                         
 		                                                          
 	}
+
+	var _UpdateSearchCancelButtons = function()
+	{
+		var elHeader = $( '#PartyList' ).FindChildInLayoutFile( 'PartyListHeader' );
+		var isHost = LobbyAPI.BIsHost();
+		var isSearching = _IsSearching();
+
+		elHeader.FindChildInLayoutFile( 'PartyCancelBtn' ).visible = isHost && isSearching && !m_bQuickplaySearching;
+		elHeader.FindChildInLayoutFile( 'QuickplayCancelBtn' ).SetHasClass( 'hidden', !m_bQuickplaySearching );
+	};
 
 	var _SetAttributeStringsOnAvatarPanel = function( elAvatar, xuid )
 	{
@@ -300,6 +285,41 @@ var PartyMenu = ( function()
 		_TintBgForSearch();
 	};
 
+	var _OnQuickplaySearchState = function( isSearching )
+	{
+		m_bQuickplaySearching = isSearching;
+		if ( isSearching )
+		{
+			m_bQuickplayStatsAvailable = false;
+			m_quickplayPlayersOnline = 0;
+			m_quickplayServersOnline = 0;
+		}
+		_UpdateSearchCancelButtons();
+		var elPartyList = $( '#PartyList' );
+
+		if ( !LobbyAPI.IsSessionActive() )
+		{
+			elPartyList.SetHasClass( 'hidden', !isSearching );
+			elPartyList.FindChildInLayoutFile( 'PartyListHeader' ).visible = !isSearching;
+			elPartyList.GetParent().SetHasClass( 'friendslist-party-searching', isSearching );
+			_TintBgForSearch();
+			friendsList.HideLocalPlayer( false );
+			return;
+		}
+
+		elPartyList.RemoveClass( 'hidden' );
+		elPartyList.FindChildInLayoutFile( 'PartyListHeader' ).visible = true;
+		_RefreshPartyMembers();
+		_TintBgForSearch();
+	};
+
+	var _OnQuickplayStatistics = function( playersOnline, serversOnline )
+	{
+		m_bQuickplayStatsAvailable = true;
+		m_quickplayPlayersOnline = playersOnline;
+		m_quickplayServersOnline = serversOnline;
+	};
+
 	var _TintBgForSearch = function()
 	{	
 		var serverWarning = NewsAPI.GetCurrentActiveAlertForUser();
@@ -312,7 +332,7 @@ var PartyMenu = ( function()
 	var _IsSeaching = function()
 	{
 		var StatusString = _GetSearchStatus();
-		return ( StatusString !== '' && StatusString !== null ) ? true : false;
+		return m_bQuickplaySearching || ( StatusString !== '' && StatusString !== null );
 	};
 
 	var _PlayerActivityVoice = function( xuid )
@@ -355,7 +375,7 @@ var PartyMenu = ( function()
 	var _IsSearching = function()
 	{
 		var StatusString = _GetSearchStatus();
-		return ( StatusString !== '' && StatusString !== null ) ? true : false;
+		return m_bQuickplaySearching || ( StatusString !== '' && StatusString !== null );
 	};
 
 	                                                                                                    
@@ -368,7 +388,10 @@ var PartyMenu = ( function()
 			UiToolkitAPI.ShowCustomLayoutParametersTooltip( 'MatchStatusInfo',
 				'LobbySettingsTooltip',
 				'file://{resources}/layout/tooltips/tooltip_lobby_settings.xml',
-				'xuid=' + ''
+				'xuid=&quickplay=' + ( m_bQuickplaySearching ? '1' : '0' ) +
+				'&quickplay_stats=' + ( m_bQuickplayStatsAvailable ? '1' : '0' ) +
+				'&quickplay_playersonline=' + m_quickplayPlayersOnline +
+				'&quickplay_serversonline=' + m_quickplayServersOnline
 			);
 		} );
 
@@ -384,6 +407,8 @@ var PartyMenu = ( function()
 	return {
 		Init	: _Init,
 		SessionUpdate	: _SessionUpdate,
+		OnQuickplaySearchState: _OnQuickplaySearchState,
+		OnQuickplayStatistics: _OnQuickplayStatistics,
 		RefreshPartyMembers	:_RefreshPartyMembers,
 		PlayerActivityVoice: _PlayerActivityVoice,
 		ShowMatchAcceptPopUp: _ShowMatchAcceptPopUp
@@ -401,6 +426,8 @@ var PartyMenu = ( function()
 	PartyMenu.Init();
 	$.RegisterForUnhandledEvent( "PanoramaComponent_Lobby_MatchmakingSessionUpdate", PartyMenu.SessionUpdate );
 	$.RegisterForUnhandledEvent( "PanoramaComponent_Lobby_PlayerUpdated", PartyMenu.SessionUpdate );
+	$.RegisterForUnhandledEvent( 'PlayMenu_QuickplaySearchState', PartyMenu.OnQuickplaySearchState );
+	$.RegisterForUnhandledEvent( 'PlayMenu_QuickplayStatistics', PartyMenu.OnQuickplayStatistics );
 	$.RegisterForUnhandledEvent( "PanoramaComponent_PartyList_PlayerActivityVoice", PartyMenu.PlayerActivityVoice );
 	$.RegisterForUnhandledEvent( "ServerReserved", PartyMenu.ShowMatchAcceptPopUp );
 

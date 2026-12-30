@@ -5,26 +5,104 @@ var TooltipLobby = ( function ()
 	var m_GameSettings = {};
 	var m_GameOptions = {};
 	var m_RefreshStatsScheduleHandle = false;
+	var m_bQuickplaySearching = false;
+	var m_bQuickplayStatsAvailable = false;
+	var m_quickplayPlayersOnline = 0;
+	var m_quickplayServersOnline = 0;
 
 	
 	
+	var _GetRootPanel = function ()
+	{
+		var elRoot = $.GetContextPanel();
+		while ( elRoot && elRoot.GetParent() )
+			elRoot = elRoot.GetParent();
+		return elRoot;
+	};
+
+	var _IsConnectedToGC = function ()
+	{
+		return typeof MyPersonaAPI !== 'undefined' && MyPersonaAPI.IsConnectedToGC && MyPersonaAPI.IsConnectedToGC();
+	};
+
+	var _GetQuickplayStatus = function ()
+	{
+		var elRoot = _GetRootPanel();
+		return elRoot ? ( elRoot.GetAttributeString( 'quickplay_whitelist_status', '' ) || 'connecting' ) : 'connecting';
+	};
+
+	var _GetQuickplaySearchPhase = function ()
+	{
+		var elRoot = _GetRootPanel();
+		return elRoot ? elRoot.GetAttributeString( 'quickplay_search_phase', '' ) : '';
+	};
+	
+	var _GetQuickplaySearchStartTime = function ()
+	{
+		var elRoot = _GetRootPanel();
+		return elRoot ? ( parseInt( elRoot.GetAttributeString( 'quickplay_search_start_time', '0' ), 10 ) || 0 ) : 0;
+	};
+	
+	var _SetLobbySettingsSectionsVisible = function ( visible )
+	{
+		var elContext = $.GetContextPanel();
+		elContext.FindChildInLayoutFile( 'LobbyTooltipMatchSettings' ).SetHasClass( 'hidden', !visible );
+		elContext.FindChildInLayoutFile( 'LobbyTooltipGameModeSection' ).SetHasClass( 'hidden', !visible );
+		elContext.FindChildInLayoutFile( 'LobbyTooltipMapsList' ).SetHasClass( 'hidden', !visible );
+	};
+
 	var _Init = function ()
 	{
 		if ( LobbyAPI.IsSessionActive() ) {
 			_CancelStatsRefresh();
+			_SetLobbySettingsSectionsVisible( true );
 			_GetLobbySettings();
 			_Permissions();
-			_SetPrimeStatus();
 			_SetMode();
 			_SetMaps();
 			_GetLobbyStatistics();
-			_SetGameModeFlags();
 			_SetDirectChallengeSettings();
 		}
+		else if ( m_bQuickplaySearching ) {
+			_CancelStatsRefresh();
+			_SetLobbySettingsSectionsVisible( false );
+			_GetLobbyStatistics();
+		}
 		else {
+			_CancelStatsRefresh();
 			UiToolkitAPI.HideCustomLayoutTooltip('LobbySettingsTooltip');
 		}
 	}
+
+	var _OnTooltipLoaded = function ()
+	{
+		var elContext = $.GetContextPanel();
+		m_bQuickplaySearching = elContext.GetAttributeString( 'quickplay', '0' ) === '1';
+		m_bQuickplayStatsAvailable = elContext.GetAttributeString( 'quickplay_stats', '0' ) === '1';
+		m_quickplayPlayersOnline = parseInt( elContext.GetAttributeString( 'quickplay_playersonline', '0' ), 10 ) || 0;
+		m_quickplayServersOnline = parseInt( elContext.GetAttributeString( 'quickplay_serversonline', '0' ), 10 ) || 0;
+		_Init();
+	};
+
+	var _OnQuickplaySearchState = function ( isSearching )
+	{
+		m_bQuickplaySearching = isSearching;
+		if ( isSearching )
+			m_bQuickplayStatsAvailable = false;
+		_Init();
+	};
+
+	var _OnQuickplayStatistics = function ( playersOnline, serversOnline )
+	{
+		m_bQuickplayStatsAvailable = true;
+		m_quickplayPlayersOnline = playersOnline;
+		m_quickplayServersOnline = serversOnline;
+		if ( m_bQuickplaySearching )
+		{
+			_CancelStatsRefresh();
+			_GetLobbyStatistics();
+		}
+	};
 	
 	var _CancelStatsRefresh = function () {
 		if( m_RefreshStatsScheduleHandle !== false ) {
@@ -35,24 +113,55 @@ var TooltipLobby = ( function ()
 
 	var _GetLobbyStatistics = function ()
 	{
-		m_RefreshStatsScheduleHandle = $.Schedule( 2, _GetLobbyStatistics );
+		m_RefreshStatsScheduleHandle = $.Schedule( 1, _GetLobbyStatistics );
 		
 		var searchingStatus = LobbyAPI.GetMatchmakingStatusString();
 		var elMatchStats = $.GetContextPanel().FindChildInLayoutFile( 'LobbyTooltipStats' );
-		var isSearching = searchingStatus !== '' && searchingStatus !== undefined ? true : false;
+		elMatchStats.SetHasClass( 'tooltip-player-xp__section-matchmaking--quickplay', m_bQuickplaySearching );
+		var isSearching = m_bQuickplaySearching || ( searchingStatus !== '' && searchingStatus !== undefined && searchingStatus !== null );
 
-		elMatchStats.SetHasClass( 'hidden', !isSearching );
-
-		                                  
 		if( !isSearching )
+		{
+			elMatchStats.AddClass( 'hidden' );
 			return;
+		}
 
-		                  
+		var matchmakeingStats;
+		var titleToken = searchingStatus;
+		if ( m_bQuickplaySearching )
+		{
+			var offlineOrMissing = !_IsConnectedToGC() || _GetQuickplayStatus() !== 'ready';
+			matchmakeingStats = {
+				playersOnline: ( !offlineOrMissing && m_bQuickplayStatsAvailable ) ? m_quickplayPlayersOnline : 0,
+				serversOnline: ( !offlineOrMissing && m_bQuickplayStatsAvailable ) ? m_quickplayServersOnline : 0
+			};
+
+			if ( offlineOrMissing )
+			{
+				var startTime = _GetQuickplaySearchStartTime();
+				var isUnavailable = startTime > 0 && ( Date.now() - startTime >= 11000 );
+				titleToken = isUnavailable ? '#SFUI_QMM_State_find_unavailable' : '#SFUI_QMM_State_find_registering';
+			}
+			else if ( _GetQuickplaySearchPhase() === 'confirming' )
+				titleToken = '#SFUI_QMM_State_find_connect';
+			else
+				titleToken = '#SFUI_QMM_State_find_searching';
+		}
+		else
+		{
+			matchmakeingStats = LobbyAPI.GetMatchmakingStatistics();
+		}
+
+		if ( !matchmakeingStats )
+		{
+			elMatchStats.AddClass( 'hidden' );
+			return;
+		}
+
+		elMatchStats.RemoveClass( 'hidden' );
 		var elMatchStatsLabel = elMatchStats.FindChildInLayoutFile('LobbyTooltipStatsTitle');
-		elMatchStatsLabel.text = $.Localize( searchingStatus );
+		elMatchStatsLabel.text = $.Localize( titleToken );
 
-		                              
-		var matchmakeingStats = LobbyAPI.GetMatchmakingStatistics();
 		var elStats = elMatchStats.FindChildInLayoutFile('LobbyTooltipStatsList');
 		elStats.RemoveAndDeleteChildren();
 
@@ -85,10 +194,11 @@ var TooltipLobby = ( function ()
 			p.FindChildInLayoutFile('SettingImage').AddClass( 'tint' );
 		}
 
-		MakeStatsRow( 'avgSearchTimeSeconds', 'clock');
-		                                            
+		if ( !m_bQuickplaySearching )
+			MakeStatsRow( 'avgSearchTimeSeconds', 'clock');
 		MakeStatsRow( 'playersOnline', 'lobby' );
-		MakeStatsRow( 'playersSearching', 'find');
+		if ( !m_bQuickplaySearching )
+			MakeStatsRow( 'playersSearching', 'find');
 		MakeStatsRow( 'serversOnline', 'servers');
 	}
 
@@ -97,20 +207,6 @@ var TooltipLobby = ( function ()
 		var gss = LobbyAPI.GetSessionSettings();
 		m_GameSettings = gss.game;
 		m_GameOptions = gss.options;
-	}
-
-	var _SetPrimeStatus = function ()
-	{
-		var isLocalPlayerPrime = MyPersonaAPI.GetElevatedState() === "elevated";
-		var displayText = !isLocalPlayerPrime ? '#prime_not_enrolled_label' :
-			( m_GameSettings.prime === 1 && SessionUtil.AreLobbyPlayersPrime() )
-				? '#prime_only_label' : '#prime_priority_label';
-		
-		var elPrimeText = $.GetContextPanel().FindChildInLayoutFile( 'LobbyTooltipPrime' );
-		elPrimeText.text = $.Localize( displayText );
-		                                                                        
-
-		_SetRankedStatus( isLocalPlayerPrime );
 	}
 
 	function _SetDirectChallengeSettings ()
@@ -129,29 +225,6 @@ var TooltipLobby = ( function ()
 	}
 
 
-	function _SetGameModeFlags ()
-	{
-		var elContainer = $.GetContextPanel().FindChildInLayoutFile( 'LobbyTooltipGameModeFlagsContainer' );
-
-		var flags = parseInt( m_GameSettings.gamemodeflags );
-		
-		if ( !flags || !GameModeFlags.DoesModeUseFlags( m_GameSettings.mode ) )
-		{
-			elContainer.visible = false;
-			return;
-		}
-
-		elContainer.visible = true;
-
-		var displayTextToken = 'play_setting_gamemodeflags_' + m_GameSettings.mode + '_' + m_GameSettings.gamemodeflags;
-		elContainer.SetDialogVariable( 'gamemodeflags', $.Localize( displayTextToken ) );
-
-		var elIcon = $.GetContextPanel().FindChildTraverse( 'LobbyTooltipGamdeModeFlagsImage' );
-		var icon = GameModeFlags.GetIcon( m_GameSettings.mode, flags );
-		elIcon.SetImage( icon );
-
-		
-	}
 
 	var _SetRankedStatus = function( isLocalPlayerPrime )
 	{
@@ -249,6 +322,9 @@ var TooltipLobby = ( function ()
 
 	return{
 		Init	: _Init,
+		OnTooltipLoaded : _OnTooltipLoaded,
+		OnQuickplaySearchState : _OnQuickplaySearchState,
+		OnQuickplayStatistics : _OnQuickplayStatistics,
 		CancelStatsRefresh : _CancelStatsRefresh,
 		OnHideMainMenu	   : _OnHideMainMenu,
 		OnHidePauseMenu	   : _OnHidePauseMenu
@@ -259,6 +335,9 @@ var TooltipLobby = ( function ()
 (function()
 {
 	$.RegisterForUnhandledEvent( "PanoramaComponent_Lobby_MatchmakingSessionUpdate", TooltipLobby.Init );
+	$.RegisterForUnhandledEvent( "PanoramaComponent_GC_Hello", TooltipLobby.Init );
 	$.RegisterForUnhandledEvent( "CSGOHideMainMenu", TooltipLobby.OnHideMainMenu );
 	$.RegisterForUnhandledEvent( "CSGOHidePauseMenu", TooltipLobby.OnHidePauseMenu );
+	$.RegisterForUnhandledEvent( 'PlayMenu_QuickplaySearchState', TooltipLobby.OnQuickplaySearchState );
+	$.RegisterForUnhandledEvent( 'PlayMenu_QuickplayStatistics', TooltipLobby.OnQuickplayStatistics );
 })();

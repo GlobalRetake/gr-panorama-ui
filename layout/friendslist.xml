@@ -6,7 +6,6 @@
 		<include src="file://{resources}/styles/friendtile.css" />
 	</styles>
 	<scripts>
-		<include src="file://{resources}/scripts/common/commonutil.js" />
 		<include src="file://{resources}/scripts/common/sessionutil.js" />
 		<include src="file://{resources}/scripts/friendtile.js" />
 		<include src="file://{resources}/scripts/friendlobby.js" />
@@ -38,10 +37,6 @@
 					                       
 					<Panel class="friendtile__status" >
 						<Label id="JsFriendName" class="friendtile__text__title" text=""/>
-						<Panel class="left-right-flow top-padding" >
-							<Image id="PartyRank" class="right-padding" textureheight="24" texturewidth="-1" src="file://{images}/icons/skillgroups/skillgroup10.svg"/>
-							<Image id="PartyPrime" class="" textureheight="20" texturewidth="-1" src="file://{images}/icons/ui/prime.svg"/>
-						</Panel>
 					</Panel>
 				</Button>
 			</Panel>
@@ -76,6 +71,15 @@
 								onmouseover="UiToolkitAPI.ShowTextTooltip( 'PartyCancelBtn', '#tooltip_canelsearch' );"
 								onmouseout="UiToolkitAPI.HideTextTooltip();"
 								onactivate="LobbyAPI.StopMatchmaking(); $.DispatchEvent( 'PlaySoundEffect', 'UIPanorama.generic_button_press', 'MOUSE' );">
+							<Image src="file://{images}/icons/ui/cancel.svg"/>
+						</Button>
+
+						<Button id="QuickplayCancelBtn"
+								class="IconButton horizontal-align-right friendslist-quickplay-cancel hidden"
+								style="tooltip-position: bottom;"
+								onmouseover="UiToolkitAPI.ShowTextTooltip( 'QuickplayCancelBtn', '#tooltip_canelsearch' );"
+								onmouseout="UiToolkitAPI.HideTextTooltip();"
+								onactivate="$.DispatchEvent( 'PlayMenu_QuickplayCancelSearch' ); $.DispatchEvent( 'PlaySoundEffect', 'UIPanorama.generic_button_press', 'MOUSE' );">
 							<Image src="file://{images}/icons/ui/cancel.svg"/>
 						</Button>
 

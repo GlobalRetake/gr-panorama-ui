@@ -28,7 +28,6 @@ var friendTile = ( function (){
 		_SetStatusBar( elTile );
 		_SetInvitedFromCallback( elTile );
 		_SetCanJoin( elTile );
-		_SetCanWatch( elTile );
 		_SetOnActivateEvent( elTile );
 	};
 
@@ -134,13 +133,6 @@ var friendTile = ( function (){
 		var canJoin = FriendsListAPI.IsFriendJoinable( _m_xuid );
 
 		elTile.FindChildTraverse( 'JsFriendJoin' ).SetHasClass( 'hidden', !canJoin );
-	};
-
-	var _SetCanWatch = function( elTile )
-	{
-		var canWatch = FriendsListAPI.IsFriendWatchable( _m_xuid );
-
-		elTile.FindChildTraverse( 'JsFriendWatch' ).SetHasClass( 'hidden', !canWatch );
 	};
 
 

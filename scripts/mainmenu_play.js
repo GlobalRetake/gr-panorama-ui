@@ -3,6 +3,7 @@
 var PlayMenu = ( function()
 {
 	var k_workshopPanelId = 'gameModeButtonContainer_workshop';
+	var k_competitiveMatchLengthDefault = 48;
 
 	                                                                   
 	var m_mapSelectionButtonContainers = {};
@@ -21,6 +22,8 @@ var PlayMenu = ( function()
 	                                              
 	var m_serverSetting = '';
 	var m_gameModeSetting = '';
+	var m_bStartupDefaultApplied = false;
+	var m_bQuickplayVersionCheckPending = false;
 	var m_serverPrimeSetting = ( GameInterfaceAPI.GetSettingString( 'ui_playsettings_prime' ) === '1' ) ? 1 : 0;
 	var m_singleSkirmishMapGroup = null;
 	var m_arrSingleSkirmishMapGroups = [];
@@ -95,12 +98,20 @@ var PlayMenu = ( function()
 			  
 			if ( GameModeFlags.DoesModeUseFlags( m_gameModeSetting ) && !m_gameModeFlags[ m_serverSetting + m_gameModeSetting ] )                                               
 			{
-				btnStartSearch.RemoveClass( 'pressed' );
+				if ( _IsOnlineCompetitive() )
+				{
+					_setAndSaveGameModeFlags( k_competitiveMatchLengthDefault );
+					_ApplySessionSettings();
+				}
+				else
+				{
+					btnStartSearch.RemoveClass( 'pressed' );
 
-				var resumeSearchFnHandle = UiToolkitAPI.RegisterJSCallback( StartSearch );
-				_OnGameModeFlagsBtnClicked( resumeSearchFnHandle );
+					var resumeSearchFnHandle = UiToolkitAPI.RegisterJSCallback( StartSearch );
+					_OnGameModeFlagsBtnClicked( resumeSearchFnHandle );
 
-				return;
+					return;
+				}
 			}
 
 
@@ -116,12 +127,744 @@ var PlayMenu = ( function()
 			   	            
 			    
 
-			LobbyAPI.StartMatchmaking( MyPersonaAPI.GetMyOfficialTournamentName(),
-				MyPersonaAPI.GetMyOfficialTeamName(),
-				_GetTournamentOpponent(),
-				stage
-			);
+			// practice with bots: launch the local game, don't search for servers
+			if ( m_serverSetting === 'listen' )
+			{
+				LobbyAPI.StartMatchmaking( MyPersonaAPI.GetMyOfficialTournamentName(), _GetTournamentOpponent(), _GetTournamentStage(), '' );
+				btnStartSearch.RemoveClass( 'pressed' );
+				return;
+			}
+
+			if ( m_bQuickplayVersionCheckPending )
+			{
+				btnStartSearch.RemoveClass( 'pressed' );
+				return;
+			}
+
+			m_bQuickplayVersionCheckPending = true;
+			MainMenu.CheckModVersionAsync( function( isOutdated, error )
+			{
+				m_bQuickplayVersionCheckPending = false;
+
+				if ( isOutdated )
+				{
+					btnStartSearch.RemoveClass( 'pressed' );
+					UiToolkitAPI.ShowGenericPopupOk(
+						$.Localize( '#SFUI_LobbyPrompt_MMFailedTitle' ),
+						$.Localize( 'Cannot begin matchmaking because your client needs to update, please update through the installer and restart the game.' ),
+						'',
+						function() {},
+						function() {}
+					);
+					return;
+				}
+
+				_SearchServersViaSteamApi( btnStartSearch );
+			} );
 		}
+	}
+
+	                                                                                                    
+	                                                                                  
+	                                                                                                    
+	var STEAM_API_KEY = 'F3DACED636F11F8D76C5B8417DE91C03';
+	var GAME_SERVERS_URL = 'https://api.steampowered.com/IGameServersService/GetServerList/v1/';
+
+	var CASUALSIGMA_MAPS = [
+		'de_canals', 'de_vertigo', 'de_cobblestone', 'de_aztec', 'de_cache', 'de_seaside', 'de_season', 'de_breach'
+	];
+
+	var CASUALDELTA_MAPS = [
+		'de_inferno', 'de_overpass', 'de_nuke', 'de_ancient', 'de_train', 'de_blackgold', 'de_workplace_rc1', 'de_vostok', 'de_sparity_v41'
+	];
+
+	var DUST2DUST_MAPS = [
+		'de_anubis', 'de_dust2', 'de_mirage', 'de_dust'
+	];
+	
+	var HOSTAGE_MAPS = [
+		'cs_insertion2', 'cs_thunder', 'cs_agency', 'cs_militia', 'cs_office', 'cs_italy', 'cs_assault'
+	];
+	
+	var COMPHOSTAGE_MAPS = [
+		'cs_insertion2', 'cs_agency', 'cs_office'
+	];
+	
+	var COOPMISSION_MAPS = [
+		'coop_cementplant', 'coop_kasbah', 'coop_autumn', 'coop_fall'
+	];
+
+	var ALLMAPS = CASUALSIGMA_MAPS.concat( CASUALDELTA_MAPS, HOSTAGE_MAPS );
+
+	function _MapMatchesGroup( mapName, mapGroup )
+	{
+		mapName = ( mapName || '' ).toLowerCase();
+		var group = ( mapGroup || '' ).trim().toLowerCase();
+
+		if ( group === 'mg_casualsigma' )
+			return CASUALSIGMA_MAPS.indexOf( mapName ) !== -1;
+		if ( group === 'mg_casualdelta' )
+			return CASUALDELTA_MAPS.indexOf( mapName ) !== -1;
+		if ( group === 'mg_dust2dust' )
+			return HOSTAGE_MAPS.indexOf( mapName ) !== -1;
+		if ( group === 'mg_hostage' )
+			return HOSTAGE_MAPS.indexOf( mapName ) !== -1;
+		if ( group === 'mg_comphostage' )
+			return COMPHOSTAGE_MAPS.indexOf( mapName ) !== -1;
+		if ( group === 'mg_coopmission' )
+			return COOPMISSION_MAPS.indexOf( mapName ) !== -1;
+		if ( group === 'mg_community' )
+			return ALLMAPS.indexOf( mapName ) === -1;
+
+		return mapName === group.replace( /^mg_/, '' );
+	}
+
+	function _MapMatchesAnyGroup( mapName, mapGroups )
+	{
+		return mapGroups.some( function ( g ) { return _MapMatchesGroup( mapName, g ); } );
+	}
+
+	// one Steam request for every server of the app; filtering by group is done locally
+	var m_allServersCache = null;
+	var ALL_SERVERS_TTL_MS = 15000;
+
+	function _QueryAllServers( onDone )
+	{
+		if ( m_allServersCache && Date.now() - m_allServersCache.time < ALL_SERVERS_TTL_MS )
+		{
+			if ( m_allServersCache.servers )
+				onDone( m_allServersCache.servers );
+			else
+				m_allServersCache.waiting.push( onDone );
+			return;
+		}
+
+		var entry = m_allServersCache = { time: Date.now(), servers: null, waiting: [ onDone ] };
+		var finish = function ( servers )
+		{
+			entry.servers = servers;
+			entry.waiting.forEach( function ( cb ) { cb( servers ); } );
+			entry.waiting = [];
+		};
+
+		var url = GAME_SERVERS_URL + '?key=' + encodeURIComponent( STEAM_API_KEY )
+			+ '&limit=5000&filter=' + encodeURIComponent( '\\appid\\4465480' );
+
+		$.AsyncWebRequest( url, {
+			type: 'GET',
+			success: function ( data )
+			{
+				try
+				{
+					var json = ( typeof data === 'string' ) ? JSON.parse( data ) : data;
+					var all = ( json && json.response && json.response.servers ) || [];
+					LogUtil.Net( 'GetServerList succeeded' );
+					finish( all );
+				}
+				catch ( e )
+				{
+					LogUtil.Warn( 'error parsing server list' );
+					finish( [] );
+				}
+			},
+			error: function ()
+			{
+				LogUtil.Warn( 'GetServerList failed' );
+				finish( [] );
+			}
+		} );
+	}
+
+	var m_whitelistServersCache = null;
+
+	// with a whitelist, ask Steam for exactly those addresses instead of scanning the whole list
+	function _QueryWhitelistedServers( whitelist, onDone )
+	{
+		if ( m_whitelistServersCache && m_whitelistServersCache.whitelist === whitelist && Date.now() - m_whitelistServersCache.time < ALL_SERVERS_TTL_MS )
+		{
+			if ( m_whitelistServersCache.servers )
+				onDone( m_whitelistServersCache.servers );
+			else
+				m_whitelistServersCache.waiting.push( onDone );
+			return;
+		}
+
+		var cache = m_whitelistServersCache = { whitelist: whitelist, time: Date.now(), servers: null, waiting: [ onDone ] };
+		onDone = function ( servers )
+		{
+			cache.servers = servers;
+			cache.waiting.forEach( function ( cb ) { cb( servers ); } );
+			cache.waiting = [];
+		};
+
+		var entries = Object.keys( whitelist ).slice( 0, 40 );
+		var pending = entries.length;
+		var seen = {};
+		var out = [];
+
+		if ( pending === 0 )
+		{
+			onDone( out );
+			return;
+		}
+
+		entries.forEach( function ( entry )
+		{
+			var url = GAME_SERVERS_URL + '?key=' + encodeURIComponent( STEAM_API_KEY )
+				+ '&limit=500&filter=' + encodeURIComponent( '\\appid\\4465480\\gameaddr\\' + entry );
+			var finished = false;
+			var done = function ( list )
+			{
+				if ( finished )
+					return;
+				finished = true;
+				list.forEach( function ( s )
+				{
+					if ( s.addr && !seen[ s.addr ] && _ListHasAddr( whitelist, s.addr ) )
+					{
+						seen[ s.addr ] = true;
+						out.push( s );
+					}
+				} );
+				if ( --pending === 0 )
+				{
+					onDone( out );
+				}
+			};
+
+			$.AsyncWebRequest( url, {
+				type: 'GET',
+				success: function ( data )
+				{
+					var list = [];
+					try
+					{
+						var json = ( typeof data === 'string' ) ? JSON.parse( data ) : data;
+						list = ( json && json.response && json.response.servers ) || [];
+					}
+					catch ( e ) {}
+					done( list );
+				},
+				error: function () { done( [] ); }
+			} );
+			$.Schedule( 10, function () { done( [] ); } );
+		} );
+	}
+
+	function _QueryServersForGroups( mapGroups, onDone, whitelist )
+	{
+		var handle = function ( all )
+		{
+			var matched = all.filter( function ( s ) { return _MapMatchesAnyGroup( s.map, mapGroups ); } );
+			LogUtil.Net( all.length + ' servers' + ( whitelist ? ' on whitelist' : '' ) + ', ' + matched.length + ' on mapgroup ' + mapGroups.join( ',' ) );
+			onDone( matched, all );
+		};
+
+		if ( whitelist )
+		{
+			// direct per-address lookups plus the full list, so a failed lookup or a long whitelist can't hide servers
+			_QueryWhitelistedServers( whitelist, function ( direct )
+			{
+				_QueryAllServers( function ( all )
+				{
+					var seen = {};
+					var merged = [];
+					direct.concat( all ).forEach( function ( s )
+					{
+						if ( s.addr && !seen[ s.addr ] && _ListHasAddr( whitelist, s.addr ) )
+						{
+							seen[ s.addr ] = true;
+							merged.push( s );
+						}
+					} );
+					handle( merged );
+				} );
+			} );
+		}
+		else
+			_QueryAllServers( handle );
+	}
+
+	                                                                                  
+	                                                                         
+	var m_joinRunId = 0;
+	var m_bQuickplaySearching = false;
+	var m_cancelQuickplaySearch = null;
+
+	function _SetQuickplaySearching( searching )
+	{
+		m_bQuickplaySearching = searching;
+		_GetRootPanel().SetAttributeString( 'quickplay_search_start_time', searching ? String( Date.now() ) : '0' );
+		_RefreshSearchControls();
+		$.DispatchEvent( 'PlayMenu_QuickplaySearchState', searching );
+	}
+
+	function _RefreshSearchControls()
+	{
+		var isSearching = _IsSearching();
+		var isHost = LobbyAPI.BIsHost();
+		var isEnabled = !isSearching && isHost;
+
+		if ( m_gameModeSetting )
+		{
+			if ( m_isWorkshop )
+				_SwitchToWorkshopTab( isEnabled );
+			else
+			{
+				for ( var i = 0; i < m_arrGameModeRadios.length; ++i )
+				{
+					var gameMode = m_arrGameModeRadios[ i ].id;
+					m_arrGameModeRadios[ i ].enabled = _IsGameModeAvailable( m_serverSetting, gameMode ) && isEnabled;
+				}
+
+				_UpdateMapGroupButtons( isEnabled, isSearching, isHost );
+			}
+
+			_UpdateGameModeFlagsBtn();
+			var canChangeServerType = !( _IsPlayingOnValveOfficial() &&
+				( m_gameModeSetting === 'cooperative' ) );
+			$( '#PlayTopNavDropdown' ).enabled = canChangeServerType && isEnabled;
+		}
+
+		_ShowHideStartSearchBtn( isSearching, isHost );
+		_ShowCancelSearchButton( isSearching, isHost );
+	}
+
+	function _CancelQuickplaySearch()
+	{
+		if ( !m_cancelQuickplaySearch )
+			return false;
+
+		m_cancelQuickplaySearch();
+		return true;
+	}
+
+	function _DispatchQuickplayStatistics( servers )
+	{
+		var playersOnline = 0;
+		servers.forEach( function ( server )
+		{
+			playersOnline += Math.max( 0, ( server.players || 0 ) - ( server.bots || 0 ) );
+		} );
+
+		$.DispatchEvent( 'PlayMenu_QuickplayStatistics', playersOnline, servers.length );
+	}
+
+	                                                                                    
+	function _ListHasAddr( set, addr )
+	{
+		var a = ( addr || '' ).trim();
+		var host = a.split( ':' )[ 0 ];
+		return !!( set[ a ] || set[ host ] );
+	}
+
+	var m_whitelistUrls = {
+		casual: 'https://raw.githubusercontent.com/GlobalRetake/QuickplayWhitelist/refs/heads/master/whitelist_casual.txt',
+		competitive: 'https://raw.githubusercontent.com/GlobalRetake/QuickplayWhitelist/refs/heads/master/whitelist_competitive.txt',
+		coopmission: 'https://raw.githubusercontent.com/GlobalRetake/QuickplayWhitelist/refs/heads/master/whitelist_coopmission.txt'
+	};
+
+	function _GetWhitelistUrl( gameMode )
+	{
+		return Object.prototype.hasOwnProperty.call( m_whitelistUrls, gameMode ) ? m_whitelistUrls[ gameMode ] : '';
+	}
+
+	function _GetRootPanel()
+	{
+		var elRoot = $.GetContextPanel();
+		while ( elRoot.GetParent() )
+			elRoot = elRoot.GetParent();
+		return elRoot;
+	}
+
+	var m_ipFilterCache = {};
+	var m_ipFilterWaiting = {};
+	var m_bWhitelistSyncActive = false;
+	var m_quickplayStatus = 'connecting';
+	var m_bDispatchingStatus = false;
+
+	function _SetQuickplayStatus( status )
+	{
+		if ( m_quickplayStatus === status )
+			return;
+		m_quickplayStatus = status;
+		_GetRootPanel().SetAttributeString( 'quickplay_whitelist_status', status );
+		m_bDispatchingStatus = true;
+		$.DispatchEvent( 'PanoramaComponent_GC_Hello' );
+		m_bDispatchingStatus = false;
+	}
+
+	function _SetQuickplaySearchPhase( phase )
+	{
+		_GetRootPanel().SetAttributeString( 'quickplay_search_phase', phase );
+	}
+
+	function _ParseIpList( data )
+	{
+		if ( typeof data !== 'string' )
+			return null;
+
+		var set = {};
+		var count = 0;
+		data.split( /\r?\n/ ).forEach( function ( line )
+		{
+			var entry = line.replace( /[#;].*$/, '' ).trim();
+			if ( /^\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?$/.test( entry ) )
+			{
+				set[ entry ] = true;
+				count++;
+			}
+		} );
+
+		return count > 0 ? set : null;
+	}
+
+	function _RequestIpList( url, onResult )
+	{
+		var settled = false;
+		var finish = function ( set )
+		{
+			if ( settled )
+				return;
+			settled = true;
+			onResult( set );
+		};
+
+		$.AsyncWebRequest( url, {
+			type: 'GET',
+			timeout: 5000,
+			success: function ( data ) { finish( _ParseIpList( data ) ); },
+			error: function () { finish( null ); }
+		} );
+
+		$.Schedule( 5.5, function () { finish( null ); } );
+	}
+
+	function _IsConnectedToGC()
+	{
+		return typeof MyPersonaAPI !== 'undefined' && MyPersonaAPI.IsConnectedToGC && MyPersonaAPI.IsConnectedToGC();
+	}
+
+	function _SyncAllIpFilters()
+	{
+		if ( m_bWhitelistSyncActive )
+			return;
+
+		var modes = Object.keys( m_whitelistUrls );
+		var missing = modes.filter( function ( mode ) { return !m_ipFilterCache[ mode ]; } );
+
+		if ( missing.length === 0 )
+		{
+			_SetQuickplayStatus( 'ready' );
+			return;
+		}
+
+		if ( !_IsConnectedToGC() )
+		{
+			_SetQuickplayStatus( 'unavailable' );
+			return;
+		}
+
+		m_bWhitelistSyncActive = true;
+		if ( m_quickplayStatus !== 'unavailable' )
+			_SetQuickplayStatus( 'connecting' );
+
+		function runBatch()
+		{
+			if ( !_IsConnectedToGC() )
+			{
+				m_bWhitelistSyncActive = false;
+				_SetQuickplayStatus( 'unavailable' );
+				return;
+			}
+
+			var pending = missing.length;
+			var failed = false;
+
+			missing.forEach( function ( mode )
+			{
+				_RequestIpList( _GetWhitelistUrl( mode ), function ( set )
+				{
+					if ( set )
+					{
+						m_ipFilterCache[ mode ] = set;
+						var waiters = m_ipFilterWaiting[ mode ] || [];
+						delete m_ipFilterWaiting[ mode ];
+						waiters.forEach( function ( cb ) { cb( set ); } );
+					}
+					else
+					{
+						failed = true;
+					}
+
+					if ( --pending > 0 )
+						return;
+
+					if ( failed )
+					{
+						LogUtil.Warn( 'failed to get server whitelist' );
+						_SetQuickplayStatus( 'unavailable' );
+						missing = missing.filter( function ( m ) { return !m_ipFilterCache[ m ]; } );
+
+						if ( _IsConnectedToGC() )
+						{
+							$.Schedule( 3.0, runBatch );
+						}
+						else
+						{
+							m_bWhitelistSyncActive = false;
+						}
+					}
+					else
+					{
+						m_bWhitelistSyncActive = false;
+						_SetQuickplayStatus( 'ready' );
+						LogUtil.Net( 'got server whitelist' );
+					}
+				} );
+			} );
+		}
+
+		runBatch();
+	}
+
+	function _LoadIpFilters( gameMode, onDone )
+	{
+		if ( m_ipFilterCache[ gameMode ] )
+		{
+			onDone( m_ipFilterCache[ gameMode ] );
+			return;
+		}
+
+		if ( !_GetWhitelistUrl( gameMode ) )
+		{
+			onDone( null );
+			return;
+		}
+
+		( m_ipFilterWaiting[ gameMode ] = m_ipFilterWaiting[ gameMode ] || [] ).push( onDone );
+		_SyncAllIpFilters();
+	}
+
+	function _Shuffle( arr )
+	{
+		for ( var i = arr.length - 1; i > 0; i-- )
+		{
+			var j = Math.floor( Math.random() * ( i + 1 ) );
+			var t = arr[ i ];
+			arr[ i ] = arr[ j ];
+			arr[ j ] = t;
+		}
+		return arr;
+	}
+
+	function _SortCandidatesByPopulation( candidates )
+	{
+		return candidates.sort( function ( a, b )
+		{
+			return ( b.humans || 0 ) - ( a.humans || 0 );
+		} );
+	}
+
+	function _TryJoinServer( candidates, idx, runId, onConnect )
+	{
+		if ( runId === undefined )
+			runId = ++m_joinRunId;
+		else if ( runId !== m_joinRunId )
+			return;
+
+		var srv = candidates[ idx ];
+		LogUtil.Net( 'sending connect request to ' + srv.addr );
+
+		var mapForCard = ( srv.map || '' ).toLowerCase().replace( /[^a-z0-9_\-.]/g, '' );
+		var acceptDelay = mapForCard ? 4.5 : 0;
+		var connectDelay = 1.0;
+
+		$.Schedule( acceptDelay, function ()
+		{
+			if ( runId !== m_joinRunId )
+				return;
+
+			if ( mapForCard )
+			{
+				var marker = ( ALLMAPS.indexOf( mapForCard ) !== -1 ) ? '+' : '';
+				try
+				{
+					_SetQuickplaySearchPhase( 'confirming' );
+					$.DispatchEvent( 'PanoramaComponent_GC_Hello' );
+					UiToolkitAPI.ShowGlobalCustomLayoutPopupParameters(
+						'',
+						'file://{resources}/layout/popups/popup_accept_match.xml',
+						'map_and_isreconnect=!' + marker + mapForCard + ',false,' + m_gameModeSetting
+					);
+					connectDelay = 3.2;
+				}
+				catch ( e )
+				{
+					LogUtil.Warn( 'failed to show quickplay accept screen: ' + e );
+				}
+			}
+
+			$.Schedule( connectDelay, function ()
+			{
+				if ( runId !== m_joinRunId )
+					return;
+
+				GameInterfaceAPI.ConsoleCommand( 'disconnect' );
+				if ( onConnect )
+					onConnect();
+				GameInterfaceAPI.ConsoleCommand( 'connect ' + srv.addr );
+				LogUtil.Net( 'connecting to ' + srv.addr );
+			} );
+		} );
+	}
+
+	function _SearchServersViaSteamApi( btnStartSearch )
+	{
+		var isSearching = false;
+		var cancelled = false;
+		var connectRequestPending = false;
+		var connectRequestAddr = '';
+
+		var cancel = function ()
+		{
+			if ( !isSearching || cancelled )
+				return;
+
+			if ( connectRequestPending )
+				LogUtil.Warn( 'cancelling connect request to ' + connectRequestAddr );
+
+			cancelled = true;
+			isSearching = false;
+			if ( m_cancelQuickplaySearch === cancel )
+				m_cancelQuickplaySearch = null;
+			m_joinRunId++;
+			btnStartSearch.RemoveClass( 'pressed' );
+			_SetQuickplaySearchPhase( '' );
+			_SetQuickplaySearching( false );
+			UiToolkitAPI.CloseAllVisiblePopups();
+		};
+
+		var finish = function ()
+		{
+			if ( isSearching )
+			{
+				isSearching = false;
+				if ( m_cancelQuickplaySearch === cancel )
+					m_cancelQuickplaySearch = null;
+				_SetQuickplaySearchPhase( '' );
+				_SetQuickplaySearching( false );
+			}
+			btnStartSearch.RemoveClass( 'pressed' );
+		};
+
+		var selected = _GetSelectedMapsForServerTypeAndGameMode( m_serverSetting, m_gameModeSetting );
+		var mapNames = [];
+		selected.split( ',' ).filter( Boolean ).forEach( function ( mg )
+		{
+			mg = mg.trim().toLowerCase();
+			if ( mapNames.indexOf( mg ) === -1 )
+				mapNames.push( mg );
+		} );
+
+		if ( mapNames.length === 0 )
+		{
+			_NoMapSelectedPopup();
+			finish();
+			return;
+		}
+
+		isSearching = true;
+		m_cancelQuickplaySearch = cancel;
+		_SetQuickplaySearchPhase( '' );
+		_SetQuickplaySearching( true );
+
+		var retryDelay = ALL_SERVERS_TTL_MS / 1000;
+		var retrySearch = function ()
+		{
+			if ( cancelled )
+				return;
+
+			if ( !_IsConnectedToGC() )
+			{
+				$.Schedule( 1.0, function ()
+				{
+					if ( !cancelled )
+						retrySearch();
+				} );
+				return;
+			}
+
+			LogUtil.Warn( 'got no servers for selected mgs, retrying search in ' + retryDelay + ' seconds' );
+			$.Schedule( retryDelay, function ()
+			{
+				if ( !cancelled )
+					search();
+			} );
+		};
+
+		var search = function ()
+		{
+			if ( cancelled )
+				return;
+
+			if ( !_IsConnectedToGC() )
+			{
+				retrySearch();
+				return;
+			}
+
+			_LoadIpFilters( m_gameModeSetting, function ( whitelist )
+			{
+				if ( cancelled )
+					return;
+
+				if ( !_IsConnectedToGC() )
+				{
+					retrySearch();
+					return;
+				}
+
+				_QueryServersForGroups( mapNames, function ( servers, allQuickplayServers )
+				{
+					if ( cancelled )
+						return;
+
+					if ( !_IsConnectedToGC() )
+					{
+						retrySearch();
+						return;
+					}
+
+					_DispatchQuickplayStatistics( allQuickplayServers );
+					var candidates = servers.filter( function ( s )
+					{
+						s.humans = Math.max( 0, ( s.players || 0 ) - ( s.bots || 0 ) );
+						if ( !s.addr || s.players >= s.max_players || /[\u0400-\u04FF]/.test( s.name || '' ) )
+							return false;
+
+						return !whitelist || _ListHasAddr( whitelist, s.addr );
+					} );
+
+					_Shuffle( candidates );
+					_SortCandidatesByPopulation( candidates );
+					LogUtil.Net( candidates.length + ' of ' + servers.length + ' servers on selected mgs passed filters' );
+
+					if ( candidates.length === 0 )
+					{
+						retrySearch();
+						return;
+					}
+
+					LogUtil.Net( 'selected mg: ' + selected + ' | candidates: ' + candidates.length );
+					connectRequestPending = true;
+					connectRequestAddr = candidates[ 0 ].addr;
+					_TryJoinServer( candidates, 0, undefined, finish );
+				}, whitelist );
+			} );
+		};
+
+		search();
 	}
 
 	function _Init()
@@ -135,7 +878,7 @@ var PlayMenu = ( function()
 		   	 
 		   		                                                    
 		   	 
-		    
+		_SyncAllIpFilters();
 		      
 
 		                                                
@@ -211,15 +954,6 @@ var PlayMenu = ( function()
 			}
 		} );
 
-
-		var elPrimeButton = $( '#id-play-menu-toggle-prime' );
-		elPrimeButton.SetPanelEvent( 'onactivate', function()
-		{
-			UiToolkitAPI.HideTextTooltip();
-			                          
-			ApplyPrimeSetting();
-		} );
-
 		                         
 		var elPermissionsButton = $( '#PermissionsSettings' );
 		elPermissionsButton.SetPanelEvent( 'onactivate', function()
@@ -246,6 +980,7 @@ var PlayMenu = ( function()
 		var btnCancel = $.GetContextPanel().FindChildInLayoutFile( 'PartyCancelBtn' );
 		btnCancel.SetPanelEvent( 'onactivate', function()
 		{
+			_CancelQuickplaySearch();
 			LobbyAPI.StopMatchmaking();
 			$.DispatchEvent( 'PlaySoundEffect', 'UIPanorama.generic_button_press', 'MOUSE' );
 		});
@@ -264,7 +999,26 @@ var PlayMenu = ( function()
 
 		                                            
 		_SyncDialogsFromSessionSettings( LobbyAPI.GetSessionSettings() );
+
+		if ( !m_bStartupDefaultApplied && LobbyAPI.IsSessionActive() )
+		{
+			m_bStartupDefaultApplied = true;
+			m_serverSetting = 'official';
+			m_gameModeSetting = 'casual';
+			m_singleSkirmishMapGroup = null;
+			m_isWorkshop = false;
+			_SetDirectChallengeKey( '' );
+		}
+
+		// default to matchmaking instead of practice with bots (workshop lobbies are left alone)
+		if ( m_serverSetting === 'listen' && !m_isWorkshop && !inDirectChallenge() && LobbyAPI.BIsHost() )
+		{
+			m_serverSetting = 'official';
+		}
+
+		_UpdateGameModeRadioButtonVisibility( m_serverSetting );
 		_ApplySessionSettings();
+		_UpdatePlayDropDown();
 
 		                         
 		_ShowNewMatchmakingModePopup();
@@ -377,7 +1131,8 @@ var PlayMenu = ( function()
 
 		                      
 		var DirectChallengeCheckBox = $.GetContextPanel().FindChildTraverse( 'JsDirectChallengeBtn' );
-		DirectChallengeCheckBox.checked = key != '';
+		if ( DirectChallengeCheckBox )
+			DirectChallengeCheckBox.checked = key != '';
 		
 		                    
 		$.GetContextPanel().SetHasClass( 'directchallenge', key != ''  );
@@ -628,6 +1383,15 @@ var PlayMenu = ( function()
 		}
 	}
 
+	function _UpdateGameModeRadioButtonVisibility( serverType )
+	{
+		var isVisible = !_IsValveOfficialServer( serverType );
+		_SetGameModeRadioButtonVisible( 'deathmatch', isVisible );
+		_SetGameModeRadioButtonVisible( 'skirmish', isVisible );
+		_SetGameModeRadioButtonVisible( 'survival', isVisible );
+		_SetGameModeRadioButtonVisible( 'scrimcomp2v2', isVisible );
+	}
+
 	function _IsGameModeAvailable( serverType, gameMode )
 	{
 		var isAvailable = true;
@@ -640,7 +1404,7 @@ var PlayMenu = ( function()
 				return false;
 		}
 
-		if ( gameMode === "cooperative" || gameMode === "coopmission" )
+		if ( gameMode === "cooperative" )
 		{
 			var questID = GetMatchmakingQuestId();
 			var bGameModeMatchesLobby = questID && ( LobbyAPI.GetSessionSettings().game.mode === gameMode );
@@ -673,7 +1437,7 @@ var PlayMenu = ( function()
 			   		                                                                   
 			   		      
 			    
-			isAvailable = ( gameMode == 'deathmatch' || gameMode == 'casual' || gameMode == 'survival' || gameMode == 'skirmish' );
+			isAvailable = ( gameMode == 'deathmatch' || gameMode == 'casual' || gameMode == 'survival' || gameMode == 'skirmish' || gameMode === "coopmission" );
 		}
 		                                                                                          
 		_SetGameModeRadioButtonAvailableTooltip( gameMode, isAvailable, '#PlayMenu_unavailable_newuser_2' );
@@ -776,6 +1540,7 @@ var PlayMenu = ( function()
 		}
 
 		m_serverSetting = settings.options.server;
+		_UpdateGameModeRadioButtonVisibility( m_serverSetting );
 		m_permissions = settings.system.access;
 		m_gameModeSetting = settings.game.mode;
 		
@@ -888,7 +1653,7 @@ var PlayMenu = ( function()
 		_UpdateTournamentButton( isHost, isSearching, settings.game.mapgroupname );
 
 		                   
-		_UpdatePrimeBtn( isSearching, isHost );
+		_UpdatePrimeBtn();
 		_UpdatePermissionBtnText( settings, isEnabled );
 
 		                             
@@ -905,17 +1670,7 @@ var PlayMenu = ( function()
 
 		_UpdateGameModeFlagsBtn();
 
-		$( '#PlayTopNavDropdown' ).enabled = BIsServerTypeDropdownEnabled();
 		_SetClientViewLobbySettingsTitle( isHost );
-
-		function BIsServerTypeDropdownEnabled()
-		{
-			if ( _IsPlayingOnValveOfficial() &&
-				( m_gameModeSetting === "cooperative" || m_gameModeSetting === "coopmission" ) )
-				return false;
-			else
-				return isEnabled;
-		}
 
 		_OnPrivateQueuesUpdate( );
 	};
@@ -1219,20 +1974,20 @@ var PlayMenu = ( function()
 
 	function _GetAvailableMapGroups( gameMode, isPlayingOnValveOfficial )
 	{
-		                                   
 		var gameModeCfg = m_gameModeConfigs[ gameMode ];
-		if ( gameModeCfg === undefined )
-			return [];
-
-		var mapgroup = isPlayingOnValveOfficial ? gameModeCfg.mapgroupsMP : gameModeCfg.mapgroupsSP;
+		var mapgroup = gameModeCfg ? ( isPlayingOnValveOfficial ? gameModeCfg.mapgroupsMP : gameModeCfg.mapgroupsSP ) : null;
 		if ( mapgroup !== undefined && mapgroup !== null )
 		{
-			return Object.keys( mapgroup );
+			var mapGroups = Object.keys( mapgroup );
+			if ( mapGroups.length > 0 )
+				return mapGroups;
 		}
 
 		if ( ( gameMode === "cooperative" || gameMode === "coopmission" ) && GetMatchmakingQuestId() > 0 )
 		{
-			return [ LobbyAPI.GetSessionSettings().game.mapgroupname ];
+			var settings = LobbyAPI.GetSessionSettings();
+			var mapGroupName = settings && settings.game ? settings.game.mapgroupname : '';
+			return mapGroupName ? [ mapGroupName ] : [];
 		}
 
 		return [];
@@ -1247,6 +2002,9 @@ var PlayMenu = ( function()
 
 	function _OnActivateMapOrMapGroupButton( mapgroupButton )
 	{
+		if ( _IsSearching() )
+			return;
+
 		var mapGroupNameClicked = mapgroupButton.GetAttributeString( "mapname", '' );
 		if ( $.GetContextPanel().BHasClass( 'play-menu__lobbymapveto_activated' ) && mapGroupNameClicked !== 'mg_lobby_mapveto' )
 		{	                                                                
@@ -1673,6 +2431,9 @@ var PlayMenu = ( function()
 		var bEnable = !isSearching && isHost;
 
 		var elQuickSelectContainer = $.GetContextPanel().FindChildInLayoutFile( "JsQuickSelectParent" );
+		if ( !elQuickSelectContainer )
+			return;
+
 		elQuickSelectContainer.FindChildrenWithClassTraverse( 'preset-button' ).forEach( element => element.enabled = bEnable );
 	}
 
@@ -1698,7 +2459,9 @@ var PlayMenu = ( function()
 		if ( !bSilent )
 		{
 			$.DispatchEvent( 'PlaySoundEffect', 'UIPanorama.generic_button_press', 'MOUSE' );
-			$.GetContextPanel().FindChildInLayoutFile( "jsQuickSelectionSave" ).TriggerClass( 'save');
+			var elSaveButton = $.GetContextPanel().FindChildInLayoutFile( "jsQuickSelectionSave" );
+			if ( elSaveButton )
+				elSaveButton.TriggerClass( 'save' );
 		}
 
         _MatchMapSelectionWithQuickSelect();
@@ -1709,8 +2472,10 @@ var PlayMenu = ( function()
 		var bIsCompetitive = gameMode === 'competitive';
 		var bIsSkirmish = gameMode === 'skirmish' && !singleSkirmishMapGroup;
 		var bIsWingman = gameMode === 'scrimcomp2v2';
+		var bIsCasual = gameMode === 'casual';
+		var bIsCoopStrike = gameMode === 'coopmission';
 
-		return ( ( ( bIsCompetitive || bIsSkirmish || bIsWingman ) && _IsValveOfficialServer( m_serverSetting ) ) ? "ToggleButton" : "RadioButton" );
+		return ( ( ( bIsCompetitive || bIsSkirmish || bIsWingman || bIsCasual || bIsCoopStrike ) && _IsValveOfficialServer( m_serverSetting ) ) ? "ToggleButton" : "RadioButton" );
 	};
 
 	function _UpdateOrCreateMapGroupTile( mapGroupName, container, elTilePanel, newTileID )
@@ -1798,8 +2563,6 @@ var PlayMenu = ( function()
 				if ( m_gameModeSetting === 'survival' )
 					return '256'
 				else if ( m_gameModeSetting === 'cooperative' )
-					return '256'
-				else if ( m_gameModeSetting === 'coopmission' )
 					return '256'
 					
 				return '116';
@@ -2041,7 +2804,7 @@ var PlayMenu = ( function()
 
 	function _LoadLeaderboardsLayoutForContainer( container )
 	{
-		if ( ( m_gameModeSetting === "cooperative" ) || ( m_gameModeSetting === "coopmission" ) )
+		if ( m_gameModeSetting === "cooperative" )
 		{
 			var questID = GetMatchmakingQuestId();
 			if ( questID > 0 )
@@ -2085,7 +2848,7 @@ var PlayMenu = ( function()
 		var panelID = _LazyCreateMapListPanel();
 		
 		                                    
-		if ( ( m_gameModeSetting === 'competitive' || m_gameModeSetting === 'scrimcomp2v2' ) && _IsPlayingOnValveOfficial() )
+		if ( ( m_gameModeSetting === 'competitive' || m_gameModeSetting === 'scrimcomp2v2' || m_gameModeSetting === 'casual' || m_gameModeSetting === 'coopmission' ) && _IsPlayingOnValveOfficial() )
 		{
 			_UpdateWaitTime( _GetMapListForServerTypeAndGameMode(  panelID ) );
 		}
@@ -2166,14 +2929,15 @@ var PlayMenu = ( function()
 		btnCancel.enabled = ( isSearching && isHost );
 	};
 
-	function _UpdatePrimeBtn( isSearching, isHost )
+	function _UpdatePrimeBtn()
 	{
 		var elPrimePanel = $( '#PrimeStatusPanel' );
+		if ( !elPrimePanel )
+			return;
+
 		var elGetPrimeBtn = $( '#id-play-menu-get-prime' );
-		var elTooglePrimeBtn = $( '#id-play-menu-toggle-prime' );
 		var elPrimeText = $('#PrimeStatusLabelContainer');
 		var elTextNA = $('#PrimeStatusLabelNA');
-		var isPrime = ( !m_challengeKey && m_serverPrimeSetting ) ? true : false;
 
 		                                                                                  
 		if ( !_IsPlayingOnValveOfficial() || !MyPersonaAPI.IsInventoryValid() )
@@ -2187,16 +2951,11 @@ var PlayMenu = ( function()
 		var LocalPlayerHasPrime = PartyListAPI.GetFriendPrimeEligible( MyPersonaAPI.GetXuid() );
 
 		elPrimePanel.SetHasClass( 'play-menu-prime-logo-bg', LocalPlayerHasPrime );
-		elPrimePanel.visible = true;
-		elGetPrimeBtn.visible = !LocalPlayerHasPrime;
-		elTooglePrimeBtn.visible = LocalPlayerHasPrime;
-		elPrimeText.visible = false;
-
-		elTooglePrimeBtn.checked = isPrime ? true : false;
-
 		if (!LocalPlayerHasPrime )
 		{
-			btnText = "#elevated_status_btn";
+			elPrimePanel.visible = true;
+			elGetPrimeBtn.visible = true;
+			elPrimeText.visible = false;
 
 			var sPrice = StoreAPI.GetStoreItemSalePrice( InventoryAPI.GetFauxItemIDFromDefAndPaintIndex( 1353, 0 ), 1, '' );
 			elGetPrimeBtn.SetDialogVariable( "price", sPrice ? sPrice : '$0' );
@@ -2206,70 +2965,37 @@ var PlayMenu = ( function()
 				UiToolkitAPI.HideTextTooltip();
 				UiToolkitAPI.ShowCustomLayoutPopup( 'prime_status', 'file://{resources}/layout/popups/popup_prime_status.xml' );
 			} );
+			return;
+		}
+
+		elGetPrimeBtn.visible = false;
+		if ( SessionUtil.DoesGameModeHavePrimeQueue( m_gameModeSetting ) )
+		{
+			elPrimePanel.visible = false;
+			return;
+		}
+
+		elPrimePanel.visible = true;
+		elPrimeText.visible = true;
+		if ( SessionUtil.AreLobbyPlayersPrime() )
+		{
+			tooltipText = '#tooltip_prime_na';
+			btnText = "#elevated_status_toggle_non_prime";
+			elTextNA.BHasClass( 'disabled', false );
 		}
 		else
 		{
-			                                                
-			                                                                               
-			if( !SessionUtil.DoesGameModeHavePrimeQueue( m_gameModeSetting ) )
-			{
-				var elTextNA = $('#PrimeStatusLabelNA');
-				elPrimeText.visible = true;
-
-				elTooglePrimeBtn.visible = false;
-
-				if ( SessionUtil.AreLobbyPlayersPrime() )
-				{
-					tooltipText = '#tooltip_prime_na';
-					btnText = "#elevated_status_toggle_non_prime";
-					elTextNA.BHasClass( 'disabled', false );
-				}
-				else
-				{
-					                                         
-					var oPrimeMembers = _GetPrimePartyMembers();
-					elTextNA.SetDialogVariableInt( 'prime_members', oPrimeMembers.prime );
-					elTextNA.SetDialogVariableInt('total', oPrimeMembers.total );
-					tooltipText = '#tooltip_prime-lobby_has_nonprime_player_na';
-					btnText = "#SFUI_Elevated_Status_disabled_party_count";
-					elTextNA.BHasClass( 'disabled', true );
-				}
-
-				elPrimeText.SetPanelEvent( 'onmouseover', function() { UiToolkitAPI.ShowTextTooltip( elTextNA.id, tooltipText ); } );
-				elPrimeText.SetPanelEvent( 'onmouseout', function() { UiToolkitAPI.HideTextTooltip(); } );
-
-				elTextNA.text = $.Localize( btnText, elTextNA );
-			}
-			else
-			{
-				elTooglePrimeBtn.visible = true;
-				
-				if ( SessionUtil.AreLobbyPlayersPrime() )
-				{
-					                                                                                       
-					tooltipText = '#tooltip_prime_only_3'
-					elTooglePrimeBtn.enabled = isHost && !isSearching && !inDirectChallenge();
-
-					                                                                                                                   
-					btnText = "#elevated_status_toggle_prime_only";
-				}
-				else{
-					                                         
-					var oPrimeMembers = _GetPrimePartyMembers();
-					elTooglePrimeBtn.SetDialogVariableInt( 'prime_members', oPrimeMembers.prime );
-					elTooglePrimeBtn.SetDialogVariableInt('total', oPrimeMembers.total );
-					elTooglePrimeBtn.enabled = false;
-
-					tooltipText = '#tooltip_prime-lobby_has_nonprime_player';
-					btnText = "#SFUI_Elevated_Status_disabled_party_count";
-				}
-
-				elTooglePrimeBtn.SetPanelEvent( 'onmouseover', function() { UiToolkitAPI.ShowTextTooltip( elTooglePrimeBtn.id, tooltipText ); } );
-				elTooglePrimeBtn.SetPanelEvent( 'onmouseout', function() { UiToolkitAPI.HideTextTooltip(); } );
-
-				elTooglePrimeBtn.text = $.Localize( btnText, elTooglePrimeBtn );
-			}
+			var oPrimeMembers = _GetPrimePartyMembers();
+			elTextNA.SetDialogVariableInt( 'prime_members', oPrimeMembers.prime );
+			elTextNA.SetDialogVariableInt( 'total', oPrimeMembers.total );
+			tooltipText = '#tooltip_prime-lobby_has_nonprime_player_na';
+			btnText = "#SFUI_Elevated_Status_disabled_party_count";
+			elTextNA.BHasClass( 'disabled', true );
 		}
+
+		elPrimeText.SetPanelEvent( 'onmouseover', function() { UiToolkitAPI.ShowTextTooltip( elTextNA.id, tooltipText ); } );
+		elPrimeText.SetPanelEvent( 'onmouseout', function() { UiToolkitAPI.HideTextTooltip(); } );
+		elTextNA.text = $.Localize( btnText, elTextNA );
 	};
 
 	function _GetPrimePartyMembers()
@@ -2288,11 +3014,6 @@ var PlayMenu = ( function()
 
 		return { prime: primeMembers, total: count };
 	}
-
-	function _IsPrimeChecked()
-	{
-		return $( '#id-play-menu-toggle-prime' ).checked;
-	};
 
 	function _UpdatePermissionBtnText( settings, isEnabled )
 	{
@@ -2420,33 +3141,47 @@ var PlayMenu = ( function()
 		});
 	};
 
+	// players currently on servers running this map group, via the Steam server list
+	function _GetPlayersInSession( mapGroup, onDone )
+	{
+		var gameMode = m_gameModeSetting;
+		_LoadIpFilters( gameMode, function ( whitelist )
+		{
+			_QueryServersForGroups( [ mapGroup ], function ( list )
+			{
+				var total = 0;
+				list.forEach( function ( s ) { total += Math.max( 0, ( s.players || 0 ) - ( s.bots || 0 ) ); } );
+				onDone( total );
+			}, whitelist );
+		} );
+	}
+
 	function _UpdateWaitTime( elMapList )
 	{
 		var childrenList = elMapList;
 
 		for ( var i = 0; i < childrenList.length; i++ )
 		{
-			var elWaitTime = childrenList[ i ].FindChildTraverse( 'MapGroupWaitTime' );
-			var mapName = childrenList[ i ].GetAttributeString( "mapname", "invalid" );
+			var elMap = childrenList[ i ];
+			var elWaitTime = elMap.FindChildTraverse( 'MapGroupWaitTime' );
+			var mapGroup = elMap.GetAttributeString( "mapname", "invalid" );
 
-			if ( mapName === 'invalid' )
+			if ( mapGroup === 'invalid' || !elWaitTime )
 			{
 				continue;
 			}
 
-			var seconds = LobbyAPI.GetMapWaitTimeInSeconds( m_gameModeSetting, mapName );
-			var numWait = FormatText.SecondsToDDHHMMSSWithSymbolSeperator( seconds );
+			( function ( elWaitTime, mapGroup )
+			{
+				_GetPlayersInSession( mapGroup, function ( total )
+				{
+					if ( !elWaitTime.IsValid() )
+						return;
 
-			if ( numWait )
-			{
-				elWaitTime.SetDialogVariable( "time", numWait );
-				elWaitTime.FindChild( 'MapGroupWaitTimeLabel' ).text = $.Localize( '#matchmaking_expected_wait_time', elWaitTime );
-				elWaitTime.RemoveClass( 'hidden' );
-			}
-			else
-			{
-				elWaitTime.AddClass( 'hidden' );
-			}
+					elWaitTime.FindChild( 'MapGroupWaitTimeLabel' ).text = 'In-session: ' + total;
+					elWaitTime.RemoveClass( 'hidden' );
+				} );
+			} )( elWaitTime, mapGroup );
 		}
 	};
 
@@ -2472,10 +3207,15 @@ var PlayMenu = ( function()
 		return _IsValveOfficialServer( m_serverSetting );
 	};
 
+	function _IsOnlineCompetitive()
+	{
+		return m_gameModeSetting === 'competitive' && _IsPlayingOnValveOfficial();
+	}
+
 	function _IsSearching()
 	{
 		var searchingStatus = LobbyAPI.GetMatchmakingStatusString();
-		return searchingStatus !== '' && searchingStatus !== undefined ? true : false;
+		return m_bQuickplaySearching || ( searchingStatus !== '' && searchingStatus !== undefined );
 	};
 
 	                                                         
@@ -2560,8 +3300,7 @@ var PlayMenu = ( function()
 			return aListMapPanels;
 		}
 		else if ( _IsPlayingOnValveOfficial() && ( m_gameModeSetting === 'survival'
-			|| m_gameModeSetting === 'cooperative' 
-			|| m_gameModeSetting === 'coopmission' ) )
+			|| m_gameModeSetting === 'cooperative' ) )
 		{
 			let elMapTile = elParent.FindChildTraverse( "MapTile" );
 			if ( elMapTile )
@@ -2708,9 +3447,9 @@ var PlayMenu = ( function()
 				  
 				                                                                      
 				var modes = [
-					"deathmatch", "casual",
-					"survival", "skirmish",
-					"scrimcomp2v2", "competitive",
+					"competitive", "deathmatch", "casual",
+					"survival", "skirmish", "cooperative",
+					"coopmission", "scrimcomp2v2",
 					];
 				
 				for ( var i = 0; i < modes.length; i++ )
@@ -2734,7 +3473,7 @@ var PlayMenu = ( function()
 		{
 			if ( !GameModeFlags.AreFlagsValid( m_gameModeSetting, m_gameModeFlags[ m_serverSetting + m_gameModeSetting ] ) )
 			{
-				_setAndSaveGameModeFlags( 0 );
+				_setAndSaveGameModeFlags( _IsOnlineCompetitive() ? k_competitiveMatchLengthDefault : 0 );
 				                                                                                                                     
 
 			}
@@ -2858,19 +3597,6 @@ var PlayMenu = ( function()
 		                                                                                          
 		LobbyAPI.UpdateSessionSettings( settings );
 	};
-
-	function ApplyPrimeSetting()
-	{
-		                                       
-		   
-			var newvalue = m_serverPrimeSetting ? 0 : 1;
-			var settings = { update: { Game: {}} };
-			settings.update.Game.prime = newvalue;                                         
-			                                                 
-			LobbyAPI.UpdateSessionSettings( settings );
-			GameInterfaceAPI.SetSettingString( 'ui_playsettings_prime', '' + newvalue );
-		   
-	}
 
 	                                                                                                    
 	                                
@@ -3076,7 +3802,7 @@ var PlayMenu = ( function()
 		var elBtn = $.GetContextPanel().FindChildTraverse( 'GameModeFlagsBtn' );
 		var elTT = $.GetContextPanel().FindChildTraverse( 'id-tt_gamemodeflags' );
 
-		if ( !GameModeFlags.DoesModeUseFlags( m_gameModeSetting ) || m_isWorkshop )
+		if ( !GameModeFlags.DoesModeUseFlags( m_gameModeSetting ) || m_isWorkshop || _IsOnlineCompetitive() )
 		{
 			elTT.visible = false;
 			return;
@@ -3113,6 +3839,9 @@ var PlayMenu = ( function()
 
 	function _OnGameModeFlagsBtnClicked ( resumeMatchmakingHandle = '' )
 	{
+		if ( _IsOnlineCompetitive() )
+			return;
+
 		function _Callback ( value, resumeMatchmakingHandle = '' )
 		{
 			_setAndSaveGameModeFlags( parseInt(value) );
@@ -3163,6 +3892,12 @@ var PlayMenu = ( function()
 		{
 			m_isWorkshop = false;
 			m_serverSetting = playType;
+			_UpdateGameModeRadioButtonVisibility( m_serverSetting );
+			if ( playType === 'official' )
+			{
+				m_gameModeSetting = 'casual';
+				m_singleSkirmishMapGroup = null;
+			}
 			_ApplySessionSettings();
 			return;
 		}
@@ -3190,7 +3925,21 @@ var PlayMenu = ( function()
 		}
 		else if ( playType === 'community' )
 		{
-			GameInterfaceAPI.ConsoleCommand( "gamemenucommand openserverbrowser" );
+			if ( '0' === GameInterfaceAPI.GetSettingString( 'player_nevershow_communityservermessage' ) )
+			{
+				UiToolkitAPI.ShowCustomLayoutPopup( 'server_browser_popup', 'file://{resources}/layout/popups/popup_serverbrowser.xml' );
+			}
+			else
+			{
+				if ( m_bPerfectWorld )
+				{
+					SteamOverlayAPI.OpenURL( 'https://csgo.wanmei.com/communityserver' );
+				}
+				else
+				{
+					GameInterfaceAPI.ConsoleCommand( "gamemenucommand openserverbrowser" );
+				}
+			}
 		}
 
 		_UpdateGameModeFlagsBtn();
@@ -3313,6 +4062,7 @@ var PlayMenu = ( function()
 	{
 		                                           
 		m_serverSetting = 'listen';
+		_UpdateGameModeRadioButtonVisibility( m_serverSetting );
 		m_isWorkshop = true;
 		if ( _GetSelectedWorkshopMap() )
 		{
@@ -3374,12 +4124,28 @@ var PlayMenu = ( function()
 
 	function _InventoryUpdated()
 	{
-		_UpdatePrimeBtn( _IsSearching(), LobbyAPI.BIsHost());
+		_UpdatePrimeBtn();
+	}
+
+	function _OnGCHello()
+	{
+		if ( m_bDispatchingStatus )
+			return;
+
+		if ( _IsConnectedToGC() )
+		{
+			_SyncAllIpFilters();
+		}
+		else
+		{
+			_SetQuickplayStatus( 'unavailable' );
+		}
 	}
 
 
 	return {
 		Init						: _Init,
+		CancelQuickplaySearch		: _CancelQuickplaySearch,
 		ClansInfoUpdated			: _ClansInfoUpdated,
 		SessionSettingsUpdate		: _SessionSettingsUpdate,
 		ReadyForDisplay				: _ReadyForDisplay,
@@ -3401,6 +4167,7 @@ var PlayMenu = ( function()
 		OnChooseClanKeyBtn			: _OnChooseClanKeyBtn,
 		OnPlayerNameChangedUpdate	: _OnPlayerNameChangedUpdate,
 		OnPrivateQueuesUpdate		: _OnPrivateQueuesUpdate,
+		OnGCHello					: _OnGCHello,
 	};
 
 } )();
@@ -3422,6 +4189,8 @@ var PlayMenu = ( function()
 	$.RegisterForUnhandledEvent( 'PanoramaComponent_MyPersona_ClansInfoUpdated', PlayMenu.ClansInfoUpdated );
 	$.RegisterForUnhandledEvent( 'PanoramaComponent_MyPersona_InventoryUpdated', PlayMenu.InventoryUpdated );
 	$.RegisterForUnhandledEvent( 'PanoramaComponent_FriendsList_NameChanged', PlayMenu.OnPlayerNameChangedUpdate );
+	$.RegisterForUnhandledEvent( 'PlayMenu_QuickplayCancelSearch', PlayMenu.CancelQuickplaySearch );
+	$.RegisterForUnhandledEvent( 'PanoramaComponent_GC_Hello', PlayMenu.OnGCHello );
 
 	                   
 	$.RegisterForUnhandledEvent( 'DirectChallenge_GenRandomKey', PlayMenu.OnDirectChallengeRandom );

@@ -134,7 +134,8 @@ var MainMenu = ( function() {
 		$.DispatchEvent('PlayMainMenuMusic', true, true );
 
 		                                         
-		GameInterfaceAPI.SetSettingString( 'sv_playerradio_use_allowlist', '0' );
+		GameInterfaceAPI.ConsoleCommand( 'sv_playerradio_use_allowlist 0' );
+		GameInterfaceAPI.ConsoleCommand( 'sv_holiday_mode 2' );
 
 		                                         
 		GameInterfaceAPI.SetSettingString( 'panorama_play_movie_ambient_sound', '1' );
@@ -177,21 +178,35 @@ var MainMenu = ( function() {
 		_FetchTournamentData();
 	};
 	
-	function CheckModVersionAsync() {
+	function CheckModVersionAsync(callback) {
+		var _Complete = function(error)
+		{
+			if ( error )
+				LogUtil.Warn( 'mod version check failed' );
+
+			if ( typeof callback === 'function' )
+				callback( g_bModVersionOutdated, error );
+		};
+
 		$.AsyncWebRequest("https://raw.githubusercontent.com/GlobalRetake/gr-panorama-ui/master/version.json", {
 			type: "GET",
 			success: function(response) {
+				var data;
 				try {
-					const data = JSON.parse(response);
-					if (data.version !== CURRENT_MOD_VERSION) {
-						g_bModVersionOutdated = true;
-						g_sRemoteModVersion = data.version;
-					} else {
-					}
+					data = JSON.parse(response);
+					if ( !data || typeof data.version !== 'string' )
+						throw new Error( 'Invalid mod version response' );
 				} catch (e) {
-			}
+					_Complete( e );
+					return;
+				}
+
+				g_bModVersionOutdated = data.version !== CURRENT_MOD_VERSION;
+				g_sRemoteModVersion = data.version;
+				_Complete();
 			},
 			error: function(e) {
+				_Complete( e );
 			}
 		});
 	}
@@ -741,7 +756,6 @@ var MainMenu = ( function() {
 	{	
 		                             
 		GameInterfaceAPI.ConsoleCommand( 'econ_clear_inventory_images' );
-		_AddStream();
 
 		                             
 		var elLimitedTest = $.CreatePanel( 'Panel', $.FindChildInContext( '#JsNewsContainer' ), 'JsLimitedTest' );
@@ -798,16 +812,7 @@ var MainMenu = ( function() {
 		                                                                           
 		                          
 		    
-			_AddWatchNoticePanel();
-		    
-		
 		_ShowNewsAndStore();
-	};
-
-	var _AddStream = function()
-	{
-		var elStream = $.CreatePanel( 'Panel', $.FindChildInContext( '#JsStreamContainer' ), 'JsStreamPanel' );
-		elStream.BLoadLayout( 'file://{resources}/layout/mainmenu_stream.xml', false, false );
 	};
 
 	var _AddFeaturedPanel = function( xmlPath, panelId )
@@ -839,14 +844,6 @@ var MainMenu = ( function() {
 			elNews.RemoveClass( 'news-panel-style-feature-panel-visible', true );
 		}
 	}
-
-	var _AddWatchNoticePanel = function()
-	{
-		var WatchNoticeXML = 'file://{resources}/layout/mainmenu_watchnotice.xml';
-		var elPanel = $.CreatePanel( 'Panel', $.FindChildInContext( '#JsNewsContainer' ), 'JsWatchNoticePanel' );
-		$.FindChildInContext( '#JsNewsContainer' ).MoveChildAfter( elPanel, $( "#JsNewsPanel") );
-		elPanel.BLoadLayout( WatchNoticeXML, false, false );
-	}
 	
 	var _ShowNewsAndStore = function ()
 	{
@@ -861,11 +858,6 @@ var MainMenu = ( function() {
 		{
 			elVanityButton.visible = true;
 		}
-
-		
-		elPanel = $.FindChildInContext( '#JsStreamContainer' );
-		elPanel.SetHasClass( 'hidden', false );
-
 	};
 
 	var _HideNewsAndStore = function ()
@@ -882,32 +874,7 @@ var MainMenu = ( function() {
 		{
 			elVanityButton.visible = false;
 		}
-
-		elPanel = $.FindChildInContext( '#JsStreamContainer' );
-		elPanel.SetHasClass( 'hidden', true );
 	};
-
-	                                                                
-	                                                             
-	var _OnSteamIsPlaying = function()
-    {
-		var elNewsContainer = $.FindChildInContext( '#JsNewsContainer' );
-
-		if ( elNewsContainer )
-		{
-			elNewsContainer.SetHasClass( 'mainmenu-news-container-stream-active', EmbeddedStreamAPI.IsVideoPlaying() );
-		}
-    };
-
-    var _ResetNewsEntryStyle = function()
-    {
-		var elNewsContainer = $.FindChildInContext( '#JsNewsContainer' );
-
-		if ( elNewsContainer )
-		{
-			elNewsContainer.RemoveClass( 'mainmenu-news-container-stream-active' );
-		}
-    };
 
 	                                                                                                    
 	                     
@@ -1979,6 +1946,7 @@ var MainMenu = ( function() {
 		OnSideBarElementContextMenuActive	: _OnSideBarElementContextMenuActive,
 		InitFriendsList	 					: _InitFriendsList,
 		InitNewsAndStore					: _InitNewsAndStore,
+		CheckModVersionAsync				: CheckModVersionAsync,
 		InitVanity							: _InitVanity,
 		ForceRestartVanity	 				: _ForceRestartVanity,
 		OnEquipSlotChanged	 				: _OnEquipSlotChanged,
@@ -2013,8 +1981,6 @@ var MainMenu = ( function() {
 		TournamentDraftUpdate				: _TournamentDraftUpdate,
 		ResetSurvivalEndOfMatch				: _ResetSurvivalEndOfMatch,
 		OnGoToCharacterLoadoutPressed		: _OnGoToCharacterLoadoutPressed,
-		ResetNewsEntryStyle					: _ResetNewsEntryStyle,
-		OnSteamIsPlaying					: _OnSteamIsPlaying,
 		WatchBtnPressedUpdateAlert			: _WatchBtnPressedUpdateAlert,
 		StatsBtnPressedUpdateAlert			: _StatsBtnPressedUpdateAlert,
 		HideMainMenuNewsPanel				: _HideMainMenuNewsPanel,
@@ -2068,8 +2034,6 @@ var MainMenu = ( function() {
 	$.RegisterForUnhandledEvent( 'UnloadLoadingScreenAndReinit', MainMenu.ResetSurvivalEndOfMatch );
 
 	$.RegisterForUnhandledEvent( 'MainMenu_OnGoToCharacterLoadoutPressed', MainMenu.OnGoToCharacterLoadoutPressed );
-	$.RegisterForUnhandledEvent( "PanoramaComponent_EmbeddedStream_VideoPlaying", MainMenu.OnSteamIsPlaying );
-	$.RegisterForUnhandledEvent( "StreamPanelClosed", MainMenu.ResetNewsEntryStyle );
 	$.RegisterForUnhandledEvent( "HideMainMenuNewsPanel", MainMenu.HideMainMenuNewsPanel );
 
 	$.RegisterForUnhandledEvent( "ForceRestartVanity", MainMenu.ForceRestartVanity );

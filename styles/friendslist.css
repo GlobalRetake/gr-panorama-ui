@@ -42,6 +42,11 @@
 	transition-timing-function: ease-in-out;
 }
 
+.friendslist-quickplay-cancel.hidden
+{
+	visibility: collapse;
+}
+
 .friendslist-navbar--tab-settings .IconButton
 {
 	margin:4px 4px 4px 4px;

@@ -143,11 +143,6 @@
                                         </Panel>
                                     </Panel>
                                 </Panel>
-                                <Panel class="tournament-journal__info-block__buttons-row">
-                                    <Button id="id-tournament-journal-watch-stream" class="tournament-journal-button" >
-                                        <Label  id="" text="#WatchMenu_Watch"/>
-                                    </Button>
-                                </Panel>
                             </Panel>
                             
                             <Panel id="id-graffiti-block" class="tournament-journal__column">

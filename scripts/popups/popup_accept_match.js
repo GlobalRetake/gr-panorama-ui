@@ -17,6 +17,45 @@ var PopupAcceptMatch = ( function(){
 	                    
 	          
 	
+	var QUICKPLAY_POPUP_SECONDS = 3.0;
+
+	var _InitQuickplay = function ( map, mode )
+	{
+		var elRoot = $.GetContextPanel();
+		map = map.replace( /\s/g, '' );
+		var official = ( map.charAt( 0 ) === '+' );
+		if ( official )
+			map = map.substr( 1 );
+
+		var labelData = elRoot.FindChildInLayoutFile( 'AcceptMatchModeMap' );
+		var localizedMap = $.Localize( '#SFUI_Map_' + map );
+		var mapLabel = ( localizedMap && localizedMap.indexOf( '#SFUI_Map_' ) !== 0 ) ? localizedMap : map;
+		if ( mode )
+		{
+			var localizedMode = $.Localize( '#SFUI_GameMode_' + mode );
+			var modeLabel = ( localizedMode && localizedMode.indexOf( '#SFUI_GameMode_' ) !== 0 ) ? localizedMode : mode;
+			labelData.SetDialogVariable( 'mode', modeLabel );
+			labelData.SetDialogVariable( 'map', mapLabel );
+			labelData.text = $.Localize( '#match_ready_match_data', labelData );
+		}
+		else
+		{
+			labelData.text = mapLabel;
+		}
+
+		elRoot.FindChildInLayoutFile( 'AcceptMatchMapImage' ).style.backgroundImage = 'url("file://{images}/map_icons/screenshots/360p/' + map + '.png")';
+		$( '#AcceptMatchDataContainer' ).SetHasClass( 'auto', true );
+
+		// play the ready sound once
+		GameInterfaceAPI.ConsoleCommand( 'play ui/panorama/game_ready_02.wav' );
+
+		m_jsTimerUpdateHandle = $.Schedule( QUICKPLAY_POPUP_SECONDS, function ()
+		{
+			m_jsTimerUpdateHandle = false;
+			$.DispatchEvent( 'UIPopupButtonClicked', '' );
+		} );
+	}
+
 	var _Init = function ()
 	{
 		               
@@ -29,6 +68,13 @@ var PopupAcceptMatch = ( function(){
 		var settingsList = settings.split( ',' );
 
 		var map = settingsList[ 0 ];
+
+		if ( map.charAt( 0 ) === '!' )
+		{
+			_InitQuickplay( map.substr( 1 ), settingsList[ 2 ] );
+			return;
+		}
+
 		if ( map.charAt( 0 ) === '@' )
 		{
 			m_isNqmmAnnouncementOnly = true;

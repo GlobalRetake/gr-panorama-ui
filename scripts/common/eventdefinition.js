@@ -32,7 +32,6 @@
     $.DefineEvent( 'OpenSidebarPanel', 1, 'auto close', 'open the sidebar from a abutton click from anywhere pass setting if you wasnt it to autoclose' );
     $.DefineEvent( 'StartDecodeableAnim', 0, 'no args', 'tells the decode panel to play the animation' );
     $.DefineEvent( 'HideMainMenuNewsPanel', 0, 'no args', 'hide mainmenu news panel' )
-    $.DefineEvent( 'StreamPanelClosed', 0, '', "Notify that user has closed stream panel" );
 
     $.DefineEvent( 'Scoreboard_CycleStats', 0, '', "Cycle the stats." );
     
@@ -76,6 +75,10 @@
                                                                                                                             
                                                                                                                       
     $.DefineEvent( 'PlayMenu_GoTeamMatchmaking_CodeGenerated', 0, 'no args', 'Updates the generated direct challenge code in UI' );
+    $.DefineEvent( 'PlayMenu_QuickplaySearchState', 1, 'bSearching', 'Updates the matchmaking status display while Quickplay searches.' );
+    $.DefineEvent( 'PlayMenu_QuickplayCancelSearch', 0, 'no args', 'Cancels the Panorama Quickplay search.' );
+    $.DefineEvent( 'PlayMenu_QuickplayStatistics', 2, 'playersOnline,serversOnline', 'Updates the live Quickplay server and player counts.' );
+    $.DefineEvent( 'MainMenu_LogConsoleMessage', 3, 'tag,message,details', 'Writes a tagged console message using the MainMenu log color queue.' );
     $.DefineEvent( 'FriendInvitedFromContextMenu', 1, 'xuid', 'invite friend from the playercard. Make the invite anim snow immediately instead of waiting for the callback that can take a long time.' );
     $.DefineEvent( 'CapabilityPopupIsOpen', 1, 'bActive', 'User is using the name tag or opening a case, or stickering.  Using one of the capabilites' );
     $.DefineEvent( 'PromptShowSelectItemForCapabilityPopup', 5, 'titletxt,msgtxt,capability, itemid, itemid2', 'Show popup in Inventory before dispatching ShowSelectItemForCapabilityPopup' );

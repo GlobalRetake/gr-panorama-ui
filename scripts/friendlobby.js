@@ -17,12 +17,7 @@ var friendLobby = ( function (){
 
 		_SetLobbyLeaderNameAvatar( elTile, lobbyType );
 		_SetGroupNameLink( elTile, lobbyType );
-		_SetPrime( elTile );
-
-		if ( !_m_isPerfectWorld )
-		_SetRegion( elTile );
 		
-		_SetSkillGroup( elTile, gameMode );
 		_SetLobbySettings( elTile, gameMode );
 		_SetLobbyPlayerSlots( elTile, gameMode, lobbyType );
 		_SetDismissButton( elTile, lobbyType );
@@ -40,44 +35,6 @@ var friendLobby = ( function (){
 		elTile.FindChildTraverse( 'JsFriendLobbyLeaderAvatar' ).steamid = xuidLobbyLeader;
 
 		elTile.FindChildTraverse( 'JsFriendLobbyLeaderBtn' ).SetPanelEvent( 'onactivate', _OpenContextMenu.bind( undefined, xuidLobbyLeader ));
-	};
-
-	var _SetPrime = function ( elTile )
-	{
-		var primeValue = PartyBrowserAPI.GetPartySessionSetting( _m_xuid, 'game/apr' );
-		elTile.FindChildTraverse( 'JsFriendLobbyPrime' ).visible = ( primeValue && primeValue != '0' ) ? true : false;
-	};
-
-	var _SetRegion = function ( elTile )
-	{
-		var countryCode = PartyBrowserAPI.GetPartySessionSetting( _m_xuid, 'game/loc' );
-		CommonUtil.SetRegionOnLabel( countryCode, elTile );
-	};
-
-	var _SetSkillGroup = function ( elTile, gameMode )
-	{
-		var skillGroup = PartyBrowserAPI.GetPartySessionSetting( _m_xuid, 'game/ark' );
-		skillGroup = Math.floor( skillGroup/10 );
-		
-		var elSkillGroupImg = elTile.FindChildTraverse( 'JsFriendLobbySkillGroup' );
-
-		var szSkillGroupType = "skillgroup";
-		if ( gameMode === 'scrimcomp2v2' )
-		{
-			szSkillGroupType = 'wingman';
-		}
-		else if ( gameMode === 'survival' )
-		{
-			szSkillGroupType = 'dangerzone';
-		}
-		
-		if( !skillGroup )
-			elSkillGroupImg.AddClass( 'hidden' );
-		else
-		{
-			elSkillGroupImg.RemoveClass( 'hidden' );
-			elTile.FindChildTraverse( 'JsFriendLobbySkillGroup' ).SetImage( 'file://{images}/icons/skillgroups/' + szSkillGroupType + skillGroup +'.svg' );
-		}
 	};
 
 	var _SetLobbySettings = function ( elTile, gameMode )
