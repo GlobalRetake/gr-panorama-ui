@@ -69,6 +69,12 @@
 					</Panel>
 					<Panel class="horizontal-separator"/>
 
+					                            
+					<TooltipPanel class="SettingsMenuDropdownContainer" tooltip="#SFUI_Settings_Match_Ping_Threshold_Info">
+						<CSGOSettingsSlider text="#SFUI_Settings_QuickPlay_Ping_Threshold" max="350" min="25" convar="mm_dedicated_search_maxping"/>
+					</TooltipPanel>
+					<Panel class="horizontal-separator"/>
+
 					                          
 					<TooltipPanel class="SettingsMenuDropdownContainer" tooltip="#SFUI_Settings_Network_Bandwidth_Info">
 						<Label text="#SFUI_Settings_Network_Bandwidth" class="half-width"/>

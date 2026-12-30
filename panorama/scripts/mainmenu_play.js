@@ -2526,9 +2526,8 @@ var PlayMenu = ( function()
 		var bIsSkirmish = gameMode === 'skirmish' && !singleSkirmishMapGroup;
 		var bIsWingman = gameMode === 'scrimcomp2v2';
 		var bIsCasual = gameMode === 'casual';
-		var bIsCoopStrike = gameMode === 'coopmission';
 
-		return ( ( ( bIsCompetitive || bIsSkirmish || bIsWingman || bIsCasual || bIsCoopStrike ) && _IsValveOfficialServer( m_serverSetting ) ) ? "ToggleButton" : "RadioButton" );
+		return ( ( ( bIsCompetitive || bIsSkirmish || bIsWingman || bIsCasual ) && _IsValveOfficialServer( m_serverSetting ) ) ? "ToggleButton" : "RadioButton" );
 	};
 
 	function _UpdateOrCreateMapGroupTile( mapGroupName, container, elTilePanel, newTileID )
@@ -2901,11 +2900,6 @@ var PlayMenu = ( function()
 		var panelID = _LazyCreateMapListPanel();
 		
 		                                    
-		if ( ( m_gameModeSetting === 'competitive' || m_gameModeSetting === 'scrimcomp2v2' || m_gameModeSetting === 'casual' || m_gameModeSetting === 'coopmission' ) && _IsPlayingOnValveOfficial() )
-		{
-			_UpdateWaitTime( _GetMapListForServerTypeAndGameMode(  panelID ) );
-		}
-
 		if ( !inDirectChallenge() )
 			_SetEnabledStateForMapBtns( m_mapSelectionButtonContainers[ panelID ], isSearching, isHost );
 
@@ -3208,35 +3202,6 @@ var PlayMenu = ( function()
 			}, whitelist );
 		} );
 	}
-
-	function _UpdateWaitTime( elMapList )
-	{
-		var childrenList = elMapList;
-
-		for ( var i = 0; i < childrenList.length; i++ )
-		{
-			var elMap = childrenList[ i ];
-			var elWaitTime = elMap.FindChildTraverse( 'MapGroupWaitTime' );
-			var mapGroup = elMap.GetAttributeString( "mapname", "invalid" );
-
-			if ( mapGroup === 'invalid' || !elWaitTime )
-			{
-				continue;
-			}
-
-			( function ( elWaitTime, mapGroup )
-			{
-				_GetPlayersInSession( mapGroup, function ( total )
-				{
-					if ( !elWaitTime.IsValid() )
-						return;
-
-					elWaitTime.FindChild( 'MapGroupWaitTimeLabel' ).text = 'In-session: ' + total;
-					elWaitTime.RemoveClass( 'hidden' );
-				} );
-			} )( elWaitTime, mapGroup );
-		}
-	};
 
 	function _UpdatePlayDropDown()
 	{

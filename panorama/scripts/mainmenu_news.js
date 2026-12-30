@@ -1,7 +1,7 @@
 'use strict';
 
 var NewsPanel = (function () {
-	var NEWS_FEED_URL = 'https://raw.githubusercontent.com/GlobalRetake/gr-panorama-ui/master/news.json';
+	var NEWS_FEED_URL = 'https://raw.githubusercontent.com/GlobalRetake/gr-sdk/master/news.json';
 
 	var _NormalizeFeed = function( feed )
 	{
