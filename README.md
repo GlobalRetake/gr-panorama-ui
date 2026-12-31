@@ -2,6 +2,10 @@
 
 Source code for Global Retake Client.
 
+## Bug Reports and Contributions
+
+Found a bug or would like to contribute? Feel free to open an issue or a pull request!
+
 ## Build instructions
 
 Requirements:
