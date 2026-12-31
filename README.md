@@ -1,23 +1,15 @@
-# Global Retake Client SDK
+# Global Retake SDK
 
 Source code for Global Retake Client.
 
-Contains the Panorama code and Game Assets for Global Retake Client.
-
 ## Build instructions
 
-### Panorama UI
+Requirements:
+ - .NET 10.0 SDK
 
-Navigate to `src` and run:
+Run:
 ```bat
-buildpanorama.bat
-```
-
-### Game Assets
-
-Navigate to `game`, then `gr` and run:
-```bat
-build.bat
+createallprojects.bat
 ```
 
 ## Third party dependencies
