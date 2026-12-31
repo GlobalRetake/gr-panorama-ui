@@ -1,12 +1,25 @@
-# GR Client Panorama UI Files
+# Global Retake Client SDK
 
-This directory contains the layouts, scripts and styles for GR Client's Panorama UI.
+Source code for Global Retake Client.
 
-## Folder Structure
+Contains the Panorama code and Game Assets for Global Retake Client.
 
-- `browser/` -- Contains a webkit css file for browser widget
-- `layout/` -- All UI layouts go here.
-- `scripts/` -- All JavaScript scripts go here.
-- `styles/` -- All CSS stylesheets go here. Note that Panorama CSS is an extended version of normal CSS. Some properties will be missing
-- `panorama.cfg` -- This cfg defines various panorama directories, associating them with a name
-- `default_keybinds.cfg` -- This is just a list of the default panorama keybinds
+## Build instructions
+
+### Panorama UI
+
+Navigate to `src` and run:
+```bat
+buildpanorama.bat
+```
+
+### Game Assets
+
+Navigate to `game`, then `gr` and run:
+```bat
+build.bat
+```
+
+## Third party dependencies
+- [7-Zip](https://github.com/ip7z/7zip) ([7-Zip License](https://7-zip.org/license.txt))
+- [code.pbin-builder](https://github.com/DeformedSAS/code.pbin-builder) ([GPL-3.0 License](https://github.com/DeformedSAS/code.pbin-builder/blob/main/LICENSE))
