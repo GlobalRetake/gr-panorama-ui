@@ -755,6 +755,7 @@ var MainMenu = ( function() {
 	var _InitNewsAndStore = function ()
 	{	
 		                             
+		$.Msg( 'GR Version: ' + CURRENT_MOD_VERSION );
 		GameInterfaceAPI.ConsoleCommand( 'econ_clear_inventory_images' );
 
 		                             
