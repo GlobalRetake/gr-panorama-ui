@@ -14,7 +14,7 @@ var MainMenu = ( function() {
 
 	               
 	let g_sRemoteModVersion = "";
-    const CURRENT_MOD_VERSION = "1.1.0.0";
+    const CURRENT_MOD_VERSION = "1.1.1.0";
 	var _m_elNotificationsContainer = $( '#NotificationsContainer' );
 	var _m_notificationSchedule = false;
 	var _m_bVanityAnimationAlreadyStarted = false;
