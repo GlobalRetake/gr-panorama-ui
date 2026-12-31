@@ -1,0 +1,11 @@
+Dust 2 Territory Control Example
+
+- Control more points than the other team at the end of the round to win.
+- Own all control points to cut off the other team's spawn.
+- Gain health and cash by standing on control points.
+
+Settings:
+- Friendly fire is ON
+- Team collision is OFF
+- Respawn in waves
+- Best out of 4 rounds

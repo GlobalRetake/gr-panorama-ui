@@ -1,0 +1,1506 @@
+detail
+{
+	prodgrasses
+	{
+		"density" "1000.0"
+
+		Group1
+		{
+			"alpha" "1.0"
+
+			Model1
+			{
+				"model" "models/props/de_prodigy/prodgrassa.mdl"
+				"amount" "1"
+			}
+
+		}
+		
+		Group2
+		{
+			"alpha" "0.0"
+
+		}
+	}
+	
+	survival_grass
+	{
+		"associated_material" "detail\detailsprites_overgrown_massive9"
+	
+		"density" "5000"
+	
+		Group1
+		{
+			"alpha" "1.0"
+		}
+		Group2
+		{
+			"alpha" "0.8" 
+		}
+		Group3
+		{
+			"alpha" ".28"
+			
+			A
+			{
+				"sprite"			"768 0 128 512 1024"	//(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 22 75"			//x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.3"					//randomness of sprite sizes
+				"amount"			"0.1"					//relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"
+			}
+			B
+			{
+				"sprite"			"768 512 256 128 1024"
+				"spritesize"		"0.5 0 49 25"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.08"
+				"detailOrientation"	"2"
+			}
+			C
+			{
+				"sprite"			"768 640 256 128 1024"
+				"spritesize"		"0.5 0 43 25"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.12"
+				"detailOrientation"	"2"
+			}
+		}
+		Group4
+		{
+			"alpha" ".1"
+			
+			D
+			{
+				"sprite"			"0 0 256 512 1024"
+				"spritesize"		"0.5 0 37.5 50"
+				"spriterandomscale"	"0.4"
+				"amount"			"0.15"
+				"detailOrientation"	"2"
+			}
+			E
+			{
+				"sprite"			"0 0 256 512 1024"
+				"spritesize"		"0.5 0 17.5 25"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.2"
+				"detailOrientation"	"2"
+			}
+			F
+			{
+				"sprite"			"256 0 256 512 1024"
+				"spritesize"		"0.5 0 40 55"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.2"
+				"detailOrientation"	"2"
+			}
+			G
+			{
+				"sprite"			"512 0 256 256 1024"
+				"spritesize"		"0.5 0 20 40"
+				"spriterandomscale"	"0.35"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			H
+			{
+				"sprite"			"768 0 128 512 1024"
+				"spritesize"		"0.5 0 37 100"
+				"spriterandomscale"	"0.3"
+				"amount"			"0.5"
+				"detailOrientation"	"2"
+			}
+			I
+			{
+				"sprite"			"0 512 256 512 1024"
+				"spritesize"		"0.5 0 62 90"
+				"spriterandomscale"	"0.3"
+				"amount"			"0.09"
+				"detailOrientation"	"2"
+			}
+			J
+			{
+				"sprite"			"512 768 256 256 1024"
+				"spritesize"		"0.5 0 57 55"
+				"spriterandomscale"	"0.4"
+				"amount"			"0.25"
+				"detailOrientation"	"2"
+			}
+			K
+			{
+				"sprite"			"768 512 256 128 1024"
+				"spritesize"		"0.5 0 55 30"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.08"
+				"detailOrientation"	"2"
+			}
+			L
+			{
+				"sprite"			"768 640 256 128 1024"
+				"spritesize"		"0.5 0 55 30"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.12"
+				"detailOrientation"	"2"
+			}
+		}
+	}
+	
+	survival_grass_2
+	{
+		"associated_material" "detail\detailsprites_survival"
+	
+		"density" "4800"
+
+
+		Group1
+		{
+			"alpha" "1.0"
+		}
+
+		Group2
+		{
+			"alpha" ".65"
+		}
+
+		Group3
+		{
+			"alpha" ".55"
+			A
+			{
+				"sprite"		"0 0 320 448 1024" 	
+				"spritesize"		"0.5 0 20 30" 		
+				"spriterandomscale"	"0.05"			
+				"amount"		"0.01"		
+				"detailOrientation"	"2"			
+			}
+			B
+			{
+				"sprite"		"320 0 256 448 1024"
+				"spritesize"		"0.5 0 19 34"
+				"spriterandomscale"	"0.05"
+				"amount"		"0.02"
+				"detailOrientation"	"2"
+			}
+			E
+			{
+				"sprite"		"320 448 256 576 1024"
+				"spritesize"		"0.5 0 17 38"
+				"spriterandomscale"	"0.05"
+				"amount"		"0.02"
+				"detailOrientation"	"2"
+			}
+			D
+			{
+				"sprite"		"0 448 320 576 1024"
+				"spritesize"		"0.5 0 18 36"
+				"spriterandomscale"	"0.05"
+				"amount"		"0.03"
+				"detailOrientation"	"2"
+			}
+			F
+			{
+				"sprite"		"576 512 448 512 1024"
+				"spritesize"		"0.5 0 34 36"
+				"spriterandomscale"	"0.05"
+				"amount"		"0.15"
+				"detailOrientation"	"2"
+			}
+			I
+			{
+				"sprite"		"576 0 256 256 1024"
+				"spritesize"		"0.5 0 18 18"
+				"spriterandomscale"	"0.05"
+				"amount"		"0.07"
+				"detailOrientation"	"2"
+			}
+			J
+			{
+				"sprite"		"832 0 192 256 1024"
+				"spritesize"		"0.5 0 12 16"
+				"spriterandomscale"	"0.05"
+				"amount"		"0.07"
+				"detailOrientation"	"2"
+			}
+		}
+
+		Group4
+		{
+			"alpha" ".4"
+			
+			A
+			{
+				"sprite"		"0 0 320 448 1024" 	//(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 20 30" 		//x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.1"			//randomness of sprite sizes
+				"amount"		"0.01"		//relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"			//1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			B
+			{
+				"sprite"		"320 0 256 448 1024"
+				"spritesize"		"0.5 0 18 35"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.02"
+				"detailOrientation"	"2"
+			}
+			D
+			{
+				"sprite"		"0 448 320 576 1024"
+				"spritesize"		"0.5 0 18 36"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.03"
+				"detailOrientation"	"2"
+			}
+
+			E
+			{
+				"sprite"		"320 448 256 576 1024"
+				"spritesize"		"0.5 0 16 34"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.02"
+				"detailOrientation"	"2"
+			}
+			F
+			{
+				"sprite"		"576 512 448 512 1024"
+				"spritesize"		"0.5 0 34 36"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.15"
+				"detailOrientation"	"2"
+			}
+			G
+			{
+				"sprite"		"576 256 448 256 1024"
+				"spritesize"		"0.5 0 13 13"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.3"
+				"detailOrientation"	"2"
+			}
+
+			I
+			{
+				"sprite"		"576 0 256 256 1024"
+				"spritesize"		"0.5 0 18 18"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.2"
+				"detailOrientation"	"2"
+			}
+			J
+			{
+				"sprite"		"832 0 192 256 1024"
+				"spritesize"		"0.5 0 12 16"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.2"
+				"detailOrientation"	"2"
+			}
+		}
+
+		Group5
+		{
+			"alpha" ".25"
+			
+			A
+			{
+				"sprite"		"0 0 320 448 1024" 	//(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 20 30" 		//x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.1"			//randomness of sprite sizes
+				"amount"		"0.02"		//relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"			//1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			B
+			{
+				"sprite"		"320 0 256 448 1024"
+				"spritesize"		"0.5 0 20 38"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.04"
+				"detailOrientation"	"2"
+			}
+			D
+			{
+				"sprite"		"0 448 320 576 1024"
+				"spritesize"		"0.5 0 22 36"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.03"
+				"detailOrientation"	"2"
+			}
+			E
+			{
+				"sprite"		"320 448 256 576 1024"
+				"spritesize"		"0.5 0 20 38"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.02"
+				"detailOrientation"	"2"
+			}
+			F
+			{
+				"sprite"		"576 512 448 512 1024"
+				"spritesize"		"0.5 0 32 38"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.2"
+				"detailOrientation"	"2"
+			}
+			G
+			{
+				"sprite"		"576 256 448 256 1024"
+				"spritesize"		"0.5 0 13 13"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.22"
+				"detailOrientation"	"2"
+			}
+
+			I
+			{
+				"sprite"		"576 0 256 256 1024"
+				"spritesize"		"0.5 0 18 18"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.2"
+				"detailOrientation"	"2"
+			}
+			J
+			{
+				"sprite"		"832 0 192 256 1024"
+				"spritesize"		"0.5 0 12 16"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.2"
+				"detailOrientation"	"2"
+			}
+		}
+
+		Group6
+		{
+			"alpha" ".15"
+			
+			A
+			{
+				"sprite"		"0 0 320 448 1024" 	//(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 20 30" 		//x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.1"			//randomness of sprite sizes
+				"amount"		"0.02"		//relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"			//1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			B
+			{
+				"sprite"		"320 0 256 448 1024"
+				"spritesize"		"0.5 0 20 38"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.05"
+				"detailOrientation"	"2"
+			}
+			D
+			{
+				"sprite"		"0 448 320 576 1024"
+				"spritesize"		"0.5 0 22 40"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.06"
+				"detailOrientation"	"2"
+			}
+			E
+			{
+				"sprite"		"320 448 256 576 1024"
+				"spritesize"		"0.5 0 20 38"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.04"
+				"detailOrientation"	"2"
+			}
+			F
+			{
+				"sprite"		"576 512 448 512 1024"
+				"spritesize"		"0.5 0 32 38"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.3"
+				"detailOrientation"	"2"
+			}
+			G
+			{
+				"sprite"		"576 256 448 256 1024"
+				"spritesize"		"0.5 0 13 13"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.2"
+				"detailOrientation"	"2"
+			}
+
+			I
+			{
+				"sprite"		"576 0 256 256 1024"
+				"spritesize"		"0.5 0 18 18"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.2"
+				"detailOrientation"	"2"
+			}
+			J
+			{
+				"sprite"		"832 0 192 256 1024"
+				"spritesize"		"0.5 0 12 16"
+				"spriterandomscale"	"0.1"
+				"amount"		"0.2"
+				"detailOrientation"	"2"
+			}
+		}
+	}
+
+	dry_grass_forestfloor //Set detail material file for map to detailsprites_overgrown.vtf to use.
+	{
+		"density" "5000" //how often they appear inside material
+	
+		Group1
+		{
+			"alpha" "1.0" //dark dirt
+		}
+		Group2
+		{
+			"alpha" "0.8" 
+		}
+		Group3
+		{
+			"alpha" ".28" //grass
+			
+			Model7 //Weed01
+			{
+				"sprite"			"696 176 125 336 1024"
+				"spritesize"		"0.5 0 4.4 15"
+				"spriterandomscale"	"0.3"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model9 //Grass no clover
+			{
+				"sprite"			"800 532 223 130 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 9.8 5"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.2"  //randomness of sprite sizes
+				"amount"			"0.08"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			Model9 //Clover 01
+			{
+				"sprite"			"800 682 224 128 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 8.6 5"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.1"  //randomness of sprite sizes
+				"amount"			"0.12"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+		}
+		Group4
+		{
+			"alpha" ".1" //grass
+			
+			Model1 //Long grass 01
+			{
+				"sprite"			"0 0 256 512 1024"
+				"spritesize"		"0.5 0 7.5 10"
+				"spriterandomscale"	"0.4"
+				"amount"			"0.15"
+				"detailOrientation"	"2"
+			}
+			Model1 //Long grass 01
+			{
+				"sprite"			"0 0 256 512 1024"
+				"spritesize"		"0.5 0 3.5 5"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.2"
+				"detailOrientation"	"2"
+			}
+			Model1 //Long dry weed grass 01
+			{
+				"sprite"			"252 0 206 512 1024"
+				"spritesize"		"0.5 0 8 11"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.2"
+				"detailOrientation"	"2"
+			}
+			Model2 //Dry grass 01
+			{
+				"sprite"			"480 0 208 272 1024"
+				"spritesize"		"0.5 0 4 8"
+				"spriterandomscale"	"0.35"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model7 //Weed01
+			{
+				"sprite"			"696 176 125 336 1024"
+				"spritesize"		"0.5 0 7.4 20"
+				"spriterandomscale"	"0.3"
+				"amount"			"0.5"
+				"detailOrientation"	"2"
+			}
+			Model11 //Bush 01
+			{
+				"sprite"			"0 610 256 414 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 12.4 18"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.3"  //randomness of sprite sizes
+				"amount"			"0.09"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			Model12 //Grass 03
+			{
+				"sprite"			"512 778 210 245 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 11.4 11"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.4"  //randomness of sprite sizes
+				"amount"			"0.25"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			Model9 //Grass no clover
+			{
+				"sprite"			"800 532 223 130 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 11 6"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.2"  //randomness of sprite sizes
+				"amount"			"0.08"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			Model9 //Clover 01
+			{
+				"sprite"			"800 682 224 128 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 11 6"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.1"  //randomness of sprite sizes
+				"amount"			"0.12"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+		}
+	}
+
+	urban_grass_overgrown //Set detail material file for map to detailsprites_overgrown.vtf to use.
+	{
+		"density" "7000" //how often they appear inside material
+	
+		Group1
+		{
+			"alpha" "1.0" //dark dirt
+		}
+		Group2
+		{
+			"alpha" "0.8" 
+		}
+		Group3
+		{
+			"alpha" ".22" //grass
+			
+			Model7 //Weed01
+			{
+				"sprite"			"696 176 125 336 1024"
+				"spritesize"		"0.5 0 4.4 15"
+				"spriterandomscale"	"0.3"
+				"amount"			"0.15"
+				"detailOrientation"	"2"
+			}
+			Model9 //Grass no clover
+			{
+				"sprite"			"800 532 223 130 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 9.8 5"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.2"  //randomness of sprite sizes
+				"amount"			"0.05"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			Model9 //Clover 01
+			{
+				"sprite"			"800 682 224 128 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 8.6 5"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.1"  //randomness of sprite sizes
+				"amount"			"0.1"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+//			Model9 //Grass 02
+//			{
+//				"sprite"			"485 545 210 203 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+//				"spritesize"		"0.5 0 6.3 6"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+//				"spriterandomscale"	"0.3"  //randomness of sprite sizes
+//				"amount"			"0.1"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+//				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+//			}
+//			Model9 //Grass 03
+//			{
+//				"sprite"			"512 778 210 245 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+//				"spritesize"		"0.5 0 6.4 5"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+//				"spriterandomscale"	"0.3"  //randomness of sprite sizes
+//				"amount"			"0.05"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+//				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+//			}
+		}
+		Group4
+		{
+			"alpha" ".1" //grass
+			
+			Model1 //Long grass 01
+			{
+				"sprite"			"0 0 256 512 1024"
+				"spritesize"		"0.5 0 12.5 19"
+				"spriterandomscale"	"0.4"
+				"amount"			"0.15"
+				"detailOrientation"	"2"
+			}
+			Model1 //Long grass 01
+			{
+				"sprite"			"0 0 256 512 1024"
+				"spritesize"		"0.5 0 6.5 8"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.2"
+				"detailOrientation"	"2"
+			}
+			Model1 //Long dry weed grass 01
+			{
+				"sprite"			"252 0 206 512 1024"
+				"spritesize"		"0.5 0 12.5 20"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.2"
+				"detailOrientation"	"2"
+			}
+			Model2 //Dry grass 01
+			{
+				"sprite"			"480 0 208 272 1024"
+				"spritesize"		"0.5 0 7.5 11"
+				"spriterandomscale"	"0.35"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model7 //Weed01
+			{
+				"sprite"			"696 176 125 336 1024"
+				"spritesize"		"0.5 0 7.4 20"
+				"spriterandomscale"	"0.3"
+				"amount"			"0.5"
+				"detailOrientation"	"2"
+			}
+			Model9 //Grass no clover
+			{
+				"sprite"			"800 532 223 130 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 15.8 10"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.35"  //randomness of sprite sizes
+				"amount"			"0.03"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+//			Model110 //Clover 01
+//			{
+//				"sprite"			"800 682 224 128 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+//				"spritesize"		"0.5 0 15.2 10"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+//				"spriterandomscale"	"0.2"  //randomness of sprite sizes
+//				"amount"			"0.02"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+//				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+//			}
+			Model11 //Bush 01
+			{
+				"sprite"			"0 610 256 414 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 12.4 18"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.3"  //randomness of sprite sizes
+				"amount"			"0.02"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+//			Model9 //Grass 02
+//			{
+//				"sprite"			"485 545 210 203 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+//				"spritesize"		"0.5 0 10.3 10"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+//				"spriterandomscale"	"0.3"  //randomness of sprite sizes
+//				"amount"			"0.2"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+//				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+//			}
+			Model12 //Grass 03
+			{
+				"sprite"			"512 778 210 245 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 11.4 11"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.4"  //randomness of sprite sizes
+				"amount"			"0.25"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+		}
+	}
+	urban_grass_overgrown_lowdensity //Set detail material file for map to detailsprites_overgrown.vtf to use.
+	{
+		"density" "1000" //how often they appear inside material
+		
+		Group1
+		{
+			"alpha" "1.0" //dark dirt
+		}
+		Group2
+		{
+			"alpha" "0.9" 
+		}
+		Group3
+		{
+			"alpha" ".1" //grass
+			
+			Model1 //Long grass 01
+			{
+				"sprite"			"0 0 256 512 1024"
+				"spritesize"		"0.5 0 15.5 26"
+				"spriterandomscale"	"0.3"
+				"amount"			"0.25"
+				"detailOrientation"	"2"
+			}
+			Model7 //Weed01
+			{
+				"sprite"			"696 176 125 336 1024"
+				"spritesize"		"0.5 0 7.4 20"
+				"spriterandomscale"	"0.3"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model9 //Grass no clover
+			{
+				"sprite"			"800 535 224 130 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 13.8 8"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.2"  //randomness of sprite sizes
+				"amount"			"0.15"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			Model9 //Clover 01
+			{
+				"sprite"			"802 682 222 134 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 13.2 8"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.2"  //randomness of sprite sizes
+				"amount"			"0.25"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			Model9 //Bush 01
+			{
+				"sprite"			"0 610 256 414 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 12.4 20"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.3"  //randomness of sprite sizes
+				"amount"			"0.1"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			Model9 //Grass 02
+			{
+				"sprite"			"485 545 210 203 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 10.3 10"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.3"  //randomness of sprite sizes
+				"amount"			"0.1"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			Model9 //Grass 03
+			{
+				"sprite"			"512 778 210 183 1024"  //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 11.4 10"  //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.3"  //randomness of sprite sizes
+				"amount"			"0.05"  //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2"  //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+		}
+	}
+
+
+	swamp_ground01 //Set detail material file for map to ruraldetailsprites.vtf to use.
+	{
+		"density" "2000" //how often they appear inside material
+		
+		Group1
+		{
+			"alpha" "1.0" //dirt
+
+			Model3 //Sage 02
+			{
+				"sprite"			"148 128 132 128 512"
+				"spritesize"		"0.35 0.06 10 10"
+				"spriterandomscale"	"0.3"
+				"amount" 			"0.1"
+				"detailOrientation" "2"
+			}
+			Model4 //California Poppy
+			{
+				"sprite"			"280 128 80 128 512"
+				"spritesize"		"0.5 0.0 9.75 15"
+				"spriterandomscale"	"0.2"
+				"amount" 			"0.02"
+				"detailOrientation"	"2"
+			}
+			Model9 //Yellow Weed
+			{
+
+				"sprite"			"167 256 99 256 512"
+				"spritesize"		"0.53 0.02 5.7 15"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model6 //Grass 02
+			{
+				"sprite"			"360 160 152 96 512"
+				"spritesize"		"0.44 0.04 18.75 12"
+				"spriterandomscale"	"0.2"
+				"amount" 			"0.06"
+				"detailOrientation" "2"
+			}
+		}
+		
+		Group2
+		{
+			"alpha" "0.1" // forest edge
+			
+			Model1 //PineappleSage
+			{
+				"sprite" 			"0 0 148 256 512" //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.63 0.01 12.5 21.75" //x & y of rotational center of sprite (approx .5 0), x y world size of sprite
+				"spriterandomscale"	"0.3" //randomness of sprite sizes
+				"amount" 			"0.05" //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation" "2" //1 faces player. 0 would not rotate. 2 faces camera.
+			}
+			Model6 //Grass 02
+			{
+				"sprite"			"360 160 152 96 512"
+				"spritesize"		"0.44 0.04 21.38 13.5"
+				"spriterandomscale"	"0.1"
+				"amount" 			"0.1475"
+				"detailOrientation" "2"
+			}
+			Model9 //Yellow Weed
+			{
+				"sprite"			"167 256 99 256 512"
+				"spritesize"		"0.4 0.02 11 28.5"
+				"spriterandomscale"	"0.3"
+				"amount"			"0.1475"
+				"detailOrientation"	"2"
+			}
+			Model10 //Lavendar
+			{
+				"sprite"			"265 256 248 256 512"
+				"spritesize"		"0.52 0.04 25.5 27"
+				"spriterandomscale"	"0.3"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			
+		}
+		
+		Group3
+		{
+			"alpha" "0.0" //leaves
+			
+			
+			Model2 //Sapling
+			{
+
+				"sprite"			"148 0 132 128 512"
+				"spritesize"		"0.49 0.1 26 26"
+				"spriterandomscale"	"0.3"
+				"amount"			"0.125"
+				"detailOrientation"	"2"
+			}
+
+			Model8 //Slim Leafy Weed
+			{
+				"sprite"			"120 384 47 128 512"
+				"spritesize"		"0.48 0.02 7.5 15"
+				"spriterandomscale"	"0.3"
+				"amount"			"0.15"
+				"detailOrientation"	"2"
+			}
+
+		}
+
+	}
+	
+	house_dirt_leaves //Set detail material file for map to detailsprites_house.vtf to use.
+	{
+	"density" "1500" //how often they appear inside material
+		Group1
+		{
+			"alpha" "1.0" //dirt
+		}
+		Group2
+		{
+			"alpha" "0.7" //
+			Model3 // Seed set, small leaved weed
+			{
+				"sprite"			"276 0 118 190 512"
+				"spritesize"		"0.4 0 23 30"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.125"
+				"detailOrientation"	"2"
+			}
+			Model4 // Dense, green, small leaved weed
+			{
+				"sprite"			"394 0 118 190 512"
+				"spritesize"		"0.5 0 22.4 36"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.005"
+				"detailOrientation"	"2"
+			}
+			Model5 // Mixed leaves and sticks weed
+			{
+				"sprite"			"0 194 156 154 512"
+				"spritesize"		"0.3 0 28.3 28"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.225"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 0.01 31 38"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.245"
+				"detailOrientation"	"2"
+			}
+			Model7 // Tapered base leafy weed
+			{
+				"sprite"			"288 190 116 162 512"
+				"spritesize"		"0.5 0.01 17 24"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.075"
+				"detailOrientation"	"2"
+			}
+		}
+		Group3
+		{
+			"alpha" "0.0" //leaves
+			Model5 // Mixed leaves and sticks weed
+			{
+				"sprite"			"0 194 156 154 512"
+				"spritesize"		"0.3 .01 15.2 15"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.075"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 .01 28.8 34"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model8 // Sparse, curved dead sticks
+			{
+				"sprite"			"0 348 150 164 512"
+				"spritesize"		"0.33 .01 28.9 31"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+		}
+	}
+house_leaves_dirt //Set detail material file for map to detailsprites_house.vtf to use.
+	{
+	"density" "1500" //how often they appear inside material
+		Group1
+		{
+			"alpha" "0.0" //dirt
+		}
+		Group2
+		{
+			"alpha" "0.3" //
+			Model3 // Seed set, small leaved weed
+			{
+				"sprite"			"276 0 118 190 512"
+				"spritesize"		"0.4 0 23 30"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.125"
+				"detailOrientation"	"2"
+			}
+			Model4 // Dense, green, small leaved weed
+			{
+				"sprite"			"394 0 118 190 512"
+				"spritesize"		"0.5 0 22.4 36"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.005"
+				"detailOrientation"	"2"
+			}
+			Model5 // Mixed leaves and sticks weed
+			{
+				"sprite"			"0 194 156 154 512"
+				"spritesize"		"0.3 0 28.3 28"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.225"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 0.01 31 38"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.245"
+				"detailOrientation"	"2"
+			}
+			Model7 // Tapered base leafy weed
+			{
+				"sprite"			"288 190 116 162 512"
+				"spritesize"		"0.5 0.01 17 24"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.075"
+				"detailOrientation"	"2"
+			}
+		}
+		Group3
+		{
+			"alpha" "1.0" //leaves
+			Model5 // Mixed leaves and sticks weed
+			{
+				"sprite"			"0 194 156 154 512"
+				"spritesize"		"0.3 .01 15.2 15"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.075"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 .01 28.8 34"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model8 // Sparse, curved dead sticks
+			{
+				"sprite"			"0 348 150 164 512"
+				"spritesize"		"0.33 .01 28.9 31"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+		}
+	}
+house_leaves_grass //Set detail material file for map to detailsprites_house.vtf to use.
+	{
+	"density" "1300" //how often they appear inside material
+		Group1
+		{
+			"alpha" "0.0" //leaves
+			Model3 // Seed set, small leaved weed
+			{
+				"sprite"			"276 0 118 190 512"
+				"spritesize"		"0.4 0 13 20"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.05"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 .01 22.8 28"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.05"
+				"detailOrientation"	"2"
+			}
+			Model8 // Sparse, curved dead sticks
+			{
+				"sprite"			"0 348 150 164 512"
+				"spritesize"		"0.33 0 22.9 25"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.05"
+				"detailOrientation"	"2"
+			}
+		}
+		Group3
+		{
+			"alpha" "1.0" //grass
+			Model2 // Tall, skinny, seedy grass clump
+			{
+				"sprite"			"156 0 120 190 512"
+				"spritesize"		"0.4 0 23 29"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.175"
+				"detailOrientation"	"2"
+			}
+			Model3 // Seed set, small leaved weed
+			{
+				"sprite"			"276 0 118 190 512"
+				"spritesize"		"0.4 0 19 26"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.225"
+				"detailOrientation"	"2"
+			}
+			Model5 // Mixed leaves and sticks weed
+			{
+				"sprite"			"0 194 156 154 512"
+				"spritesize"		"0.3 0 24.3 24"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.275"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 .01 22.8 28"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.175"
+				"detailOrientation"	"2"
+			}
+		}
+	}
+house_dirt_grass //Set detail material file for map to detailsprites_house.vtf to use.
+	{
+	"density" "2000" //how often they appear inside material
+		Group1
+		{
+			"alpha" "0.0" //dirt
+		}
+		Group2
+		{
+			"alpha" "0.2" // mostly dirt
+			Model3 // Seed set, small leaved weed
+			{
+				"sprite"			"276 0 118 190 512"
+				"spritesize"		"0.4 0 10 14"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model5 // Mixed leaves and sticks weed
+			{
+				"sprite"			"0 194 156 154 512"
+				"spritesize"		"0.3 0 10.6 10.5"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+		}
+		Group3
+		{
+			"alpha" "1.0" //long grass
+			Model1 // Wide base leafy weed
+			{
+				"sprite"			"0 0 156 194 512" //(X, Y) coord. of upper left corner, w & h of sprite, size of the detailsprite.vtf texture in pixels.
+				"spritesize"		"0.5 0 20 24.9" //(X, Y) of rotational center of sprite (approx .5 0), (X, Y) world size of sprite
+				"spriterandomscale"	"0.2" //randomness of sprite sizes
+				"amount"			"0.025" //relative amount of sprite...keep in thirds for three. if four sprites, would be .25
+				"detailOrientation"	"2" //1 faces player. 0 would not rotate. 2 faces camera.m
+			}
+			Model2 // Tall, skinny, seedy grass clump
+			{
+				"sprite"			"156 0 120 190 512"
+				"spritesize"		"0.4 0 12 19"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.15"
+				"detailOrientation"	"2"
+			}
+			Model3 // Seed set, small leaved weed
+			{
+				"sprite"			"276 0 118 190 512"
+				"spritesize"		"0.4 0 13 20"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model4 // Dense, green, small leaved weed
+			{
+				"sprite"			"394 0 118 190 512"
+				"spritesize"		"0.5 0 14.9 24"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.025"
+				"detailOrientation"	"2"
+			}
+			Model5 // Mixed leaves and sticks weed
+			{
+				"sprite"			"0 194 156 154 512"
+				"spritesize"		"0.3 0 28.3 28"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.1625"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 .01 22.8 28"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.125"
+				"detailOrientation"	"2"
+			}
+			Model7 // Tapered base leafy weed
+			{
+				"sprite"			"288 190 116 162 512"
+				"spritesize"		"0.5 .01 20 24.9"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.0125"
+				"detailOrientation"	"2"
+			}
+			Model8 // Sparse, curved dead sticks
+			{
+				"sprite"			"0 348 150 164 512"
+				"spritesize"		"0.33 0 22.9 25"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.15"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 0 28.8 34"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.075"
+				"detailOrientation"	"2"
+			}
+		}
+	}
+house_leaves_pavement //Set detail material file for map to detailsprites_house.vtf to use.
+	{
+	"density" "1000" //how often they appear inside material
+		Group1
+		{
+			"alpha" "1.0" //pavement
+		}
+		Group2
+		{
+			"alpha"	"0.3"
+		}
+		Group3
+		{
+			"alpha" "0.0" //
+			Model3 // Seed set, small leaved weed
+			{
+				"sprite"			"276 0 118 190 512"
+				"spritesize"		"0.4 0 17 22"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.225"
+				"detailOrientation"	"2"
+			}
+			Model7 // Tapered base leafy weed
+			{
+				"sprite"			"288 190 116 162 512"
+				"spritesize"		"0.5 0.01 17 24"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.075"
+				"detailOrientation"	"2"
+			}
+			Model5 // Mixed leaves and sticks weed
+			{
+				"sprite"			"0 194 156 154 512"
+				"spritesize"		"0.3 .01 15.2 15"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 .02 18 21.25"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.3"
+				"detailOrientation"	"2"
+			}
+			Model8 // Sparse, curved dead sticks
+			{
+				"sprite"			"0 348 150 164 512"
+				"spritesize"		"0.33 .02 16 17"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.3"
+				"detailOrientation"	"2"
+			}
+		}
+	}
+house_pavement_leaves //Set detail material file for map to detailsprites_house.vtf to use.
+	{
+	"density" "1000" //how often they appear inside material
+		Group1
+		{
+			"alpha" "0.0" //pavement
+		}
+		Group2
+		{
+			"alpha"	"0.7"
+		}
+		Group3
+		{
+			Model3 // Seed set, small leaved weed
+			{
+				"sprite"			"276 0 118 190 512"
+				"spritesize"		"0.4 0 17 22"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.225"
+				"detailOrientation"	"2"
+			}
+			Model7 // Tapered base leafy weed
+			{
+				"sprite"			"288 190 116 162 512"
+				"spritesize"		"0.5 0.01 17 24"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.075"
+				"detailOrientation"	"2"
+			}
+			Model5 // Mixed leaves and sticks weed
+			{
+				"sprite"			"0 194 156 154 512"
+				"spritesize"		"0.3 .01 15.2 15"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 .02 18 21.25"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.3"
+				"detailOrientation"	"2"
+			}
+			Model8 // Sparse, curved dead sticks
+			{
+				"sprite"			"0 348 150 164 512"
+				"spritesize"		"0.33 .02 16 17"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.3"
+				"detailOrientation"	"2"
+			}
+		}
+	}
+
+house_grass //Set detail material file for map to detailsprites_house.vtf to use.
+	{
+	"density" "2000" //how often they appear inside material
+		Group1
+		{
+			"alpha"	"0.0" // grass
+			Model2 // Tall, skinny, seedy grass clump
+			{
+				"sprite"			"156 0 120 190 512"
+				"spritesize"		"0.4 0 12 19"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.15"
+				"detailOrientation"	"2"
+			}
+			Model3 // Seed set, small leaved weed
+			{
+				"sprite"			"276 0 118 190 512"
+				"spritesize"		"0.4 0 13 20"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model4 // Dense, green, small leaved weed
+			{
+				"sprite"			"394 0 118 190 512"
+				"spritesize"		"0.5 0 14.9 24"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.05"
+				"detailOrientation"	"2"
+			}
+			Model5 // Mixed leaves and sticks weed
+			{
+				"sprite"			"0 194 156 154 512"
+				"spritesize"		"0.3 0 28.3 28"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.1625"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 .01 22.8 28"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.125"
+				"detailOrientation"	"2"
+			}
+			Model8 // Sparse, curved dead sticks
+			{
+				"sprite"			"0 348 150 164 512"
+				"spritesize"		"0.33 0 22.9 25"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.1625"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 0 28.8 34"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.075"
+				"detailOrientation"	"2"
+			}
+		}
+		Group2
+		{
+			"alpha" "1.0" //
+			Model3 // Seed set, small leaved weed
+			{
+				"sprite"			"276 0 118 190 512"
+				"spritesize"		"0.4 0 17 22"
+				"spriterandomscale"	"0.25"
+				"amount"			"0.225"
+				"detailOrientation"	"2"
+			}
+			Model7 // Tapered base leafy weed
+			{
+				"sprite"			"288 190 116 162 512"
+				"spritesize"		"0.5 0.01 17 24"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.075"
+				"detailOrientation"	"2"
+			}
+			Model5 // Mixed leaves and sticks weed
+			{
+				"sprite"			"0 194 156 154 512"
+				"spritesize"		"0.3 .01 15.2 15"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 .02 28.8 34"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.3"
+				"detailOrientation"	"2"
+			}
+			Model8 // Sparse, curved dead sticks
+			{
+				"sprite"			"0 348 150 164 512"
+				"spritesize"		"0.33 .02 28.9 31"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.3"
+				"detailOrientation"	"2"
+			}
+		}
+	}
+	
+house_grass_leaves //Set detail material file for map to detailsprites_house.vtf to use.
+	{
+	"density" "2000" //how often they appear inside material
+		Group1
+		{
+			Model2 // Tall, skinny, seedy grass clump
+			{
+				"sprite"			"156 0 120 190 512"
+				"spritesize"		"0.4 0 12 19"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.15"
+				"detailOrientation"	"2"
+			}
+			Model3 // Seed set, small leaved weed
+			{
+				"sprite"			"276 0 118 190 512"
+				"spritesize"		"0.4 0 13 20"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.1"
+				"detailOrientation"	"2"
+			}
+			Model4 // Dense, green, small leaved weed
+			{
+				"sprite"			"394 0 118 190 512"
+				"spritesize"		"0.5 0 14.9 24"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.05"
+				"detailOrientation"	"2"
+			}
+			Model5 // Mixed leaves and sticks weed
+			{
+				"sprite"			"0 194 156 154 512"
+				"spritesize"		"0.3 0 28.3 28"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.1625"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 .01 22.8 28"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.125"
+				"detailOrientation"	"2"
+			}
+			Model8 // Sparse, curved dead sticks
+			{
+				"sprite"			"0 348 150 164 512"
+				"spritesize"		"0.33 0 22.9 25"
+				"spriterandomscale"	"0.1"
+				"amount"			"0.1625"
+				"detailOrientation"	"2"
+			}
+			Model6 // Dense, straight sticks, grassy base
+			{
+				"sprite"			"156 190 132 162 512"
+				"spritesize"		"0.5 0 28.8 34"
+				"spriterandomscale"	"0.2"
+				"amount"			"0.075"
+				"detailOrientation"	"2"
+			}
+		}
+	}
+}

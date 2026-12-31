@@ -1,0 +1,11 @@
+// HLTV overview description file for de_dust2.bsp
+
+"cp_dust2"
+{
+	"material"	"overviews/cp_dust2"	// texture file
+	"pos_x"		"-3142"	// upper left world coordinate
+	"pos_y"		"3833"
+	"scale"		"5.0"
+	"rotate"	"0"
+	"zoom"		"0" 
+}
