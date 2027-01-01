@@ -943,26 +943,7 @@ var ItemContextEntires = ( function (){
 				return !InventoryAPI.IsMarketable( id ) ? 'TopSeparator' : '';
 			},
 			AvailableForItem: function ( id ) {
-				return InventoryAPI.IsMarketable( id );
-			},
-			OnSelected: function ( id ) {
-				$.DispatchEvent( 'ContextMenuEvent', '' );
-				UiToolkitAPI.ShowCustomLayoutPopupParameters(
-					'',
-					'file://{resources}/layout/popups/popup_inventory_inspect.xml',
-					'itemid=' + id +
-					'&' + 'asyncworktype=delete' +
-					'&' + 'asyncworkbtnstyle=Negative'
-				);
-			}
-		},
-		{
-			name: 'delete',
-			style: function (id){
-				return !InventoryAPI.IsMarketable( id ) ? 'TopSeparator' : '';
-			},
-			AvailableForItem: function ( id ) {
-				return InventoryAPI.IsDeletable( id );
+				return true;
 			},
 			OnSelected: function ( id ) {
 				$.DispatchEvent( 'ContextMenuEvent', '' );

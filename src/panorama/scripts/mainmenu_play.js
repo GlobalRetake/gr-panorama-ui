@@ -182,7 +182,7 @@ var PlayMenu = ( function()
 	];
 
 	var CASUALDELTA_MAPS = [
-		'de_inferno', 'de_overpass', 'de_nuke', 'de_ancient', 'de_train', 'de_blackgold', 'de_workplace_rc1', 'de_vostok', 'de_sparity_v41'
+		'de_inferno', 'de_overpass', 'de_nuke', 'de_ancient', 'de_train', 'de_blackgold', 'de_workplace_rc1', 'de_vostok_esc8', 'de_sparity_v41'
 	];
 
 	var DUST2DUST_MAPS = [
